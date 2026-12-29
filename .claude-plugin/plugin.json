@@ -1,0 +1,34 @@
+{
+  "name": "finance-manager-agent",
+  "description": "Keeps a small company's finance ledger of SaaS subscriptions and vendors: plans, free tier limits, usage, cost, currency, tax, renewals and seats, each dated. Finds subscriptions nobody listed from statements, invoice emails and connected apps, checks the ledger with a script (room left, 80 percent warnings, stale rows, renewals, unused seats, annual savings), measures unit cost and closes the month. Use for spend tracking, free tier checks, renewals, a seat audit or a month close.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "homepage": "https://github.com/bhaweshtibrewal/finance-manager-agent",
+  "repository": "https://github.com/bhaweshtibrewal/finance-manager-agent",
+  "license": "Apache-2.0",
+  "keywords": [
+    "finance",
+    "agent skill",
+    "xtarvrse",
+    "accounting",
+    "vendor management",
+    "spend tracking",
+    "unit economics",
+    "month end close",
+    "budgeting",
+    "saas spend",
+    "finops",
+    "cost monitoring",
+    "ai agent",
+    "ai agents",
+    "agent skills",
+    "claude code",
+    "claude code skill",
+    "claude code plugin",
+    "claude skills",
+    "agents md",
+    "open source"
+  ]
+}

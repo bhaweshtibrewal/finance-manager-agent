@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Finance Manager Agent"
+abstract: "Finance Manager Agent: AI finance manager. It keeps a dated vendor ledger, reads usage against limits with early warnings, measures unit cost per job and closes the month read-only. Works in Claude Code and any agent that reads AGENTS.md. Free and open source under Apache-2.0."
+authors:
+  - given-names: "Bhawesh"
+    family-names: "Tibrewal"
+repository-code: "https://github.com/bhaweshtibrewal/finance-manager-agent"
+url: "https://github.com/bhaweshtibrewal/xtarvrse-skills"
+license: Apache-2.0
+version: "0.1.0"
+date-released: 2026-12-30
+keywords:
+  - "AI finance manager"
+  - "vendor ledger"
+  - "usage limit alerts"
+  - "unit cost per job"
+  - "month-end close"
+  - "SaaS spend tracking"
+  - "Claude Code skill for finance"
+  - "AI agent skill"
+  - "Agent Skills format"
+  - "Claude skill"
+  - "Claude Code skill"
+  - "ChatGPT skill"
+  - "Gemini skill"
+  - "Codex skill"
+  - "AGENTS.md"

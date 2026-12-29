@@ -1,0 +1,14 @@
+{
+  "name": "finance-manager-agent",
+  "description": "Keeps a small company's finance ledger of SaaS subscriptions and vendors: plans, free tier limits, usage, cost, currency, tax, renewals and seats, each dated. Finds subscriptions nobody listed from statements, invoice emails and connected apps, checks the ledger with a script (room left, 80 percent warnings, stale rows, renewals, unused seats, annual savings), measures unit cost and closes the month. Use for spend tracking, free tier checks, renewals, a seat audit or a month close.",
+  "owner": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "plugins": [
+    {
+      "name": "finance-manager-agent",
+      "source": "./",
+      "description": "Keeps a small company's finance ledger of SaaS subscriptions and vendors: plans, free tier limits, usage, cost, currency, tax, renewals and seats, each dated. Finds subscriptions nobody listed from statements, invoice emails and connected apps, checks the ledger with a script (room left, 80 percent warnings, stale rows, renewals, unused seats, annual savings), measures unit cost and closes the month. Use for spend tracking, free tier checks, renewals, a seat audit or a month close."
+    }
+  ]
+}
