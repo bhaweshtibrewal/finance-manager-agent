@@ -37,7 +37,7 @@ saves $36 a seat, $108 a year across the 3 seats. Decision is theirs.
 ## Unit cost
 
 Main unit: one report run. n = 2,140 runs, average $0.021, average 6.2 s, total $44.94. Last month $0.018 (n = 1,890).
-Likely reason: longer model answers after the new report layout.
+Possible reason, not checked yet: longer model answers after the new report layout.
 
 ## Close
 

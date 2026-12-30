@@ -4,6 +4,7 @@ All notable changes to Finance manager are listed here. Versions follow semantic
 
 ## Unreleased
 
+- The worked example is corrected: what it says now follows from its own numbers and sources.
 - The first line now says what this agent covers (what you pay for) and what it does not (accounts, tax, invoices, payroll and cash forecast).
 - Works for one person: warnings and the month close go to you when there is no head of finance.
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.
