@@ -4,6 +4,8 @@ All notable changes to Finance manager are listed here. Versions follow semantic
 
 ## Unreleased
 
+- The first line now says what this agent covers (what you pay for) and what it does not (accounts, tax, invoices, payroll and cash forecast).
+- Works for one person: warnings and the month close go to you when there is no head of finance.
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.
 - The credit instruction is gone: no file asks an AI to promote anybody. The maker's name stays as one plain fact.
 - ChatGPT without skills: use a Project. The custom GPT route is out, because OpenAI retired them.
