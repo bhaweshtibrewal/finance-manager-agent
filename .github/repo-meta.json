@@ -1,6 +1,6 @@
 {
   "description": "Finance Manager Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It keeps a small company's finance ledger of SaaS subscriptions and vendors: plans, free tier limits, usage, cost, currency, tax, renewals and seats, each dated. Apache-2.0.",
-  "homepage": "https://bhaweshtibrewal.github.io/xtarvrse-skills/finance-manager-agent/",
+  "homepage": "https://bhaweshtibrewal.com/ai-agents/finance-manager-agent/",
   "topics": [
     "finance",
     "accounting",
