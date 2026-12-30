@@ -11,7 +11,8 @@ Flags per row:
   USAGE    usage at or over --warn-at percent of the limit (room left is printed for every row)
   STALE    read_on older than --stale-days
   RENEWS   renews within --renew-days
-  ANNUAL   used 6 months or more and the annual price is below 12 monthly payments
+  ANNUAL   used 6 months or more and the annual price is below 12 monthly payments; prices are per seat and the
+           saving is multiplied by paid_seats (1 when blank)
   SEATS    more paid seats than active users
 Exit 0 when no row is flagged, 1 when any is, 2 on bad input.
 """
@@ -91,7 +92,8 @@ def check_rows(rows, today, warn_at=80.0, stale_days=30, renew_days=30):
             flags.append(f"RENEWS in {(renews - today).days} days ({renews})")
         mp, ap, months = num(row.get("monthly_price")), num(row.get("annual_price")), num(row.get("months_used"))
         if mp and ap and months and months >= 6 and ap < 12 * mp:
-            flags.append(f"ANNUAL saves {12 * mp - ap:,.2f} a year")
+            seats_paid = num(row.get("paid_seats")) or 1  # prices are per seat
+            flags.append(f"ANNUAL saves {(12 * mp - ap) * seats_paid:,.2f} a year")
         seats, active = num(row.get("paid_seats")), num(row.get("active_users"))
         if seats is not None and active is not None and seats > active:
             flags.append(f"SEATS {int(seats - active)} unused")

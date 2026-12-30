@@ -12,7 +12,8 @@ The example rows are invented. Replace them with your own.
 ## CSV for the script
 
 `ledger-template.csv` holds the same columns plus `currency`, `tax_charged`, `monthly_price`, `annual_price`,
-`months_used`, `paid_seats` and `active_users`. Run `python3 scripts/ledger_check.py ledger.csv` on it.
+`months_used`, `paid_seats` and `active_users`. `monthly_price` and `annual_price` are per seat; the script
+multiplies the annual saving by `paid_seats`. Run `python3 scripts/ledger_check.py ledger.csv` on it.
 
 ## Rules
 

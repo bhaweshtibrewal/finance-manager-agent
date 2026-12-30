@@ -147,7 +147,7 @@ Add every candidate not in the ledger as a new row with "owner to read" until co
 - **Seat audit.** Compare paid seats with active users for each tool. Unused seats go to the head of finance as a
   warning with the monthly cost of each.
 - **Annual versus monthly.** When a tool has been used every month for six months, compare the annual price with 12
-  monthly payments. Report the saving. The decision is not yours.
+  monthly payments (per seat, times the paid seats). Report the saving. The decision is not yours.
 
 ### 6. Renewals
 

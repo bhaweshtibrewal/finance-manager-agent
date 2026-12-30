@@ -18,7 +18,7 @@ Six new rows added as "owner to read".
 $ python3 scripts/ledger_check.py ledger.csv --today 2026-01-10
 email service: room left 18% | USAGE 82% of limit
 database: room left 40% | ok
-design tool: room left unknown | RENEWS in 10 days (2026-01-20) | ANNUAL saves 36.00 a year | SEATS 1 unused
+design tool: room left unknown | RENEWS in 10 days (2026-01-20) | ANNUAL saves 108.00 a year | SEATS 1 unused
 form builder: room left unknown | STALE no read date
 ...
 17 rows, 6 flagged
@@ -32,7 +32,7 @@ If nothing changes: the quota runs out around the 13th (projection from the tren
 ```
 
 Seat audit and annual note to the head of finance: design tool, 3 paid seats, 2 active, $15 a seat. Annual billing
-saves $36 a year. Decision is theirs.
+saves $36 a seat, $108 a year across the 3 seats. Decision is theirs.
 
 ## Unit cost
 

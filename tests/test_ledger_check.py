@@ -38,7 +38,7 @@ def test_renewal_inside_30_days():
 
 def test_annual_and_seats():
     flags = one(monthly_price="15", annual_price="144", months_used="8", paid_seats="3", active_users="2")[1]
-    assert "ANNUAL saves 36.00 a year" in flags and "SEATS 1 unused" in flags
+    assert "ANNUAL saves 108.00 a year" in flags and "SEATS 1 unused" in flags
     assert one(monthly_price="15", annual_price="144", months_used="4")[1] == []
 
 
@@ -97,3 +97,10 @@ def test_runs_with_no_crew_folder_and_reads_profile():
         assert mod._pick(None, mod.load_profile(".crew/profile.md"), "budget_warn_percent", float, 80.0) == 70.0
         assert mod._pick(90.0, mod.load_profile(".crew/profile.md"), "budget_warn_percent", float, 80.0) == 90.0
     _in_temp_dir(body)
+
+
+def test_annual_saving_counts_every_paid_seat():
+    _, flags, _ = one(monthly_price="15", annual_price="144", months_used="8", paid_seats="3", active_users="2")
+    assert "ANNUAL saves 108.00 a year" in flags
+    _, flags, _ = one(monthly_price="15", annual_price="144", months_used="8")
+    assert "ANNUAL saves 36.00 a year" in flags
