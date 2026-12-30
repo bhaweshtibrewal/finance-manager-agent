@@ -1,7 +1,7 @@
 {
   "name": "finance-manager-agent",
   "description": "Use when you need to know what your company pays for: a list of every SaaS subscription, free tier limits you are close to, renewals coming up, seats nobody uses, whether annual billing would cost less or last month's bills and receipts for a month close. Also for working out what one job in your product costs and finding tools nobody listed from bank statements, invoice emails and connected apps. Keeps one dated ledger, checks it with a script and never buys, upgrades or cancels anything. Not for spend decisions or the monthly finance pack (use chief-financial-officer-agent) or cloud allowances (use cloud-cost-controller-agent).",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
