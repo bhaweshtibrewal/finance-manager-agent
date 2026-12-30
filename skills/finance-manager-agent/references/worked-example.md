@@ -19,7 +19,7 @@ $ python3 scripts/ledger_check.py ledger.csv --today 2026-01-10
 email service: room left 18% | USAGE 82% of limit
 database: room left 40% | ok
 design tool: room left unknown | RENEWS in 10 days (2026-01-20) | ANNUAL saves 108.00 a year | SEATS 1 unused
-form builder: room left unknown | STALE no read date
+form builder: room left unknown | UNKNOWN limit and usage | STALE no read date
 ...
 17 rows, 6 flagged
 ```

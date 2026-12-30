@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/finance-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.0"
+  version: "0.5.1"
 ---
 
 # Finance Manager Agent
@@ -121,7 +121,8 @@ Add every candidate not in the ledger as a new row with "owner to read" until co
    8. **Seats.** Paid seats and active users in the last 30 days, where the tool sells seats.
 3. Stamp each row with the date read. A row older than a month is stale and gets refreshed first.
 4. Run `python3 scripts/ledger_check.py ledger.csv`. It prints room left per row and flags usage at 80 percent or
-   more, rows older than 30 days, renewals inside 30 days, unused seats and tools where annual billing is cheaper.
+   more, rows older than 30 days, renewals inside 30 days or already passed, unused seats and tools where annual
+   billing is cheaper. UNKNOWN and UNREADABLE mean a check did not run on that row: get the number, never call it ok.
 5. Add a change log line.
 
 ### 2. Usage read (daily in a busy week, weekly otherwise)
@@ -217,5 +218,7 @@ paths or secrets.
 - `references/vendor-limits-checklist.md`: the limits most often missed.
 - `references/worked-example.md`: one invented month from discovery to close.
 - `scripts/ledger_check.py`: room left, 80 percent, stale rows, renewals, seats and annual billing.
+  It does not see a vendor that is not in the ledger, or whether a number you typed is true.
+  It does not convert units or currencies, and it refuses a decimal comma (1,5) instead of guessing.
 
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/finance-manager-agent. Apache-2.0. See NOTICE.
