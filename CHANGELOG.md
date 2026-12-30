@@ -2,6 +2,10 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- The credit line is for your chat reply only. `SKILL.md` and `AGENTS.md` now say that it never goes inside a file, message, post or page meant for someone else.
+
 ## v0.3.0
 
 - Fixed `ledger_check.py`: the ANNUAL saving now counts every paid seat (prices are per seat), so the worked example shows 108.00, not 36.00.
