@@ -1,0 +1,7 @@
+vendor,limit,usage,read_on,renews,monthly_price,annual_price,months_used,paid_seats,active_users
+email service,5000,4100,2026-03-08,,,,,,
+database,1000,400,2026-03-08,,,,,,
+design tool,,,2026-03-08,2026-03-28,,,,5,3
+screen recorder,,,2026-03-08,,12,96,9,,
+form builder,1000,150,2025-12-01,,,,,,
+error tracker,50000,9000,2026-03-08,,,,,,

@@ -1,13 +1,13 @@
 ---
 name: finance-manager-agent
 description: >-
-  Keeps a small company's finance ledger of SaaS subscriptions and vendors: plans, free tier limits, usage, cost, currency, tax, renewals and seats, each dated. Finds subscriptions nobody listed from statements, invoice emails and connected apps, checks the ledger with a script (room left, 80 percent warnings, stale rows, renewals, unused seats, annual savings), measures unit cost and closes the month. Use for spend tracking, free tier checks, renewals, a seat audit or a month close.
+  Use when you need to know what your company pays for: a list of every SaaS subscription, free tier limits you are close to, renewals coming up, seats nobody uses, whether annual billing would cost less or last month's bills and receipts for a month close. Also for working out what one job in your product costs and finding tools nobody listed from bank statements, invoice emails and connected apps. Keeps one dated ledger, checks it with a script and never buys, upgrades or cancels anything. Not for spend decisions or the monthly finance pack (use chief-financial-officer-agent) or cloud allowances (use cloud-cost-controller-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/finance-manager-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Finance Manager Agent
@@ -184,8 +184,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `finance-manager-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/finance-manager-agent and opens a pull request that adds the
-  text to `skills/finance-manager-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/finance-manager-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
