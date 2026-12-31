@@ -1,6 +1,6 @@
 # Finance Manager Agent
 
-> Finance Manager Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It matches invoices to the bank and shows who has not paid. It keeps a small company's finance ledger of SaaS subscriptions and vendors: plans, free tier limits, usage, cost, currency, tax, renewals and seats, each dated. Free under Apache-2.0.
+> Finance Manager Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. The finance manager that finds who has not paid you. Matches and checks with scripts, reads only and never pays, sends, buys, upgrades or cancels anything. Free under Apache-2.0.
 
 Finance Manager Agent is part of Bhawesh Tibrewal's AI Crew (https://github.com/bhaweshtibrewal/ai-agents).
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/finance-manager-agent. Apache-2.0. See NOTICE.
