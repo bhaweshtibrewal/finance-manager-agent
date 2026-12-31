@@ -2,6 +2,14 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
+## v0.6.0
+
+- New: `scripts/who_owes_me.py` matches your invoices to a bank export. It shows who is late, who paid short, in part or twice, which payment has no invoice and what late payment law adds. `--messages` prints the next message for each customer.
+- New: `references/get-paid.md` has the four messages, answers to the usual excuses and late payment law for the EU, the UK and India with sources. `references/late-payment-rates.csv` holds the rates.
+- Changed: a founder with no finance person is the default. `SKILL.md` is shorter and gives a first result after one question.
+- Changed: finding forgotten subscriptions in a bank export belongs to Operations Manager Agent, which has a script for it.
+- The worked example is new. It also shows why a yearly price is compared after unused seats are dropped.
+
 ## v0.5.1
 
 - Fixed: a renewal date that had already passed was reported as ok. It is now flagged OVERDUE.

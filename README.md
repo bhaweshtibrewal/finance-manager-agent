@@ -7,11 +7,11 @@
 
 # Finance Manager Agent: AI agent skill for Claude, ChatGPT and Gemini
 
-<h3>The finance manager that finds the subscriptions nobody listed.</h3>
+<h3>The finance manager that finds who has not paid you.</h3>
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/finance-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/finance-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -19,17 +19,28 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Finance Manager Agent** is a free, open-source AI agent skill. It keeps a dated vendor ledger, reads usage against limits with early warnings, measures unit cost per job and closes the month read-only. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Finance Manager Agent** is a free, open-source AI agent skill. It matches your invoices to the bank, shows who has not paid and prepares the next message. It also checks limits, renewals and seats, measures the cost of one job and closes the month read-only. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
 
-<h3>The tools nobody listed</h3>
+<h3>Who owes you money, checked against the bank</h3>
 
-<img align="right" src="assets/row-1.svg" alt="The tools nobody listed: quoted from the worked example" width="470">
+Give it your invoice list and a bank export. Part of a captured run of `who_owes_me.py` on invented files:
 
-It compares card statements, invoice emails and connected apps with your list.
+```text
+$ python3 who_owes_me.py invoices.csv payments.csv --country uk --today 2026-12-31
+LATE: 5,600.00 GBP on 3 invoices. Largest first:
+  INV-1041  Company B Ltd  2,000.00 GBP  60 days late (400.00 of 2,400.00 came in)
+      law adds: 38.63 GBP interest and a fixed 70 GBP (11.75% a year, 60 days)
 
-<br clear="all">
+PAID TOO MUCH or twice. Tell them before they find out:
+  INV-1046  Company F  350.00 GBP too much, 2 payments (payments.csv line 6, payments.csv line 7)
+
+LOOK before you chase: the same amount came in, but no name or number fits:
+  INV-1045  Company E  480.00 GBP  = payments.csv line 5, 2026-12-14
+```
+
+`--messages` prints the next message for each customer. Rates for the UK, India and 26 EU countries, with sources and dates.
 
 <h3>Seats you pay for and nobody uses</h3>
 
@@ -60,17 +71,19 @@ The bill divided by real use, next to last month, with the likely reason it move
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
-The skill turns your coding agent into a finance manager for a small company. It:
+The skill turns your coding agent into a finance manager for one founder or a small company. It:
+
+0. Matches invoices to the bank: late, short, part, double and unknown payments, what the law adds and the next message.
 
 1. Builds a vendor ledger: plan, quoted limits, usage, monthly cost, renewal date and account holder, each dated.
 2. Reads usage against limits and warns when less than 20 percent is left.
 3. Measures what one unit of work in your product really costs, with sample sizes.
 4. Closes the month: bills, receipts, usage at month end and open unknowns.
 5. Keeps a renewals list with 30 days of notice.
-6. Finds subscriptions nobody listed from card statements, invoice emails and connected apps.
+6. Sends you to the Operations Manager Agent for subscriptions nobody listed.
 7. Checks the ledger with `scripts/ledger_check.py`: room left, 80 percent warnings, stale rows, renewals, unused seats
    and tools where annual billing is cheaper. Records currency and tax for the accountant.
-8. **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/finance-manager-agent.md`, detects what it can and asks at most 5 questions with defaults (never a secret, never over your edits).
+8. **Self-setup.** It works first and offers to save your answers in `.crew/finance-manager-agent.md` after (never a secret, never over your edits).
 
 It never buys, upgrades or cancels anything. The references folder holds the ledger template (Markdown and CSV), the usage and
 close templates, a checklist of commonly missed vendor limits and a worked example.
@@ -86,6 +99,7 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/finance-manager-agent
 cd finance-manager-agent/examples
+python3 ../skills/finance-manager-agent/scripts/who_owes_me.py invoices.csv payments.csv --country uk --today 2026-12-31 --messages
 python3 ../skills/finance-manager-agent/scripts/ledger_check.py ledger.csv --today 2026-03-10
 python3 ../skills/finance-manager-agent/scripts/ledger_check.py seats.csv --today 2026-03-10
 python3 ../skills/finance-manager-agent/scripts/ledger_check.py renewals.csv --today 2026-03-10
@@ -93,7 +107,10 @@ python3 ../skills/finance-manager-agent/scripts/ledger_check.py renewals.csv --t
 
 </details>
 
-## What the script does not see
+## What the scripts do not see
+
+`who_owes_me.py`: It does not see cash, payments to another account, credit notes or a payer whose name differs from the invoice.
+Interest is counted on what is open today. EU rates are in the table until 31 December 2026, later days are named and not counted.
 
 `ledger_check.py`: It does not see a vendor that is not in the ledger, or whether a number you typed is true.
 It does not convert units or currencies, and it refuses a decimal comma (1,5) instead of guessing.
@@ -127,15 +144,13 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-Install it and ask for a task. The first time, it looks for `.crew/profile.md` (facts every crew member shares) and
-`.crew/finance-manager-agent.md` (this role's answers). If they are missing it detects what it can from your project, asks at most
-5 short questions with a default for each and shows what it will save before saving it. Say "skip" to use the
-defaults and get the task done now, or "reconfigure" later to change the answers. It never stores a secret (only the
-name of an environment variable) and never overwrites a line you edited.
+The skill works first and sets up later. It asks for two files and your country. After the first result it can save your answers
+in `.crew/finance-manager-agent.md`, next to `.crew/profile.md` (shared by every crew member), when you agree. Say "reconfigure" later to
+change them. No secrets are stored, only environment variable names.
 
 ## How it works
 
-1. The skill is one folder: `skills/finance-manager-agent/SKILL.md` plus 4 reference files that load only when a step needs them and one standard-library script.
+1. The skill is one folder: `skills/finance-manager-agent/SKILL.md` plus reference files that load only when a step needs them and two standard-library scripts.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
 4. The skill is plain Markdown plus small standard-library Python scripts: no binary, no background process and no account.
@@ -144,12 +159,12 @@ name of an environment variable) and never overwrites a line you edited.
 
 From `SKILL.md`, word for word:
 
-- Read only. Buy nothing, upgrade nothing, cancel nothing.
-- Every figure carries its source and the date you read it. An unknown is written as unknown, never guessed.
-- Never print an API key or token. Never store a receipt that shows bank or card details in a shared repo.
-- For an account email, record only the domain in shared files.
-- Keep receipts that show the vendor's tax number and the tax charged. The accountant needs both.
-- Short, plain sentences.
+- Read only. You never send a message, pay, buy, upgrade or cancel.
+- Bank lines are named by file and line. Never repeat card numbers, account numbers or the text of a private payment.
+- A figure carries its source and date. An unknown stays unknown.
+- Late payment law is general information. The contract comes first and a lawyer checks a real claim.
+- No threat you will not carry out. No message to a customer whose complaint is open.
+- Keep receipts that show the vendor's tax number and the tax charged. Short, plain sentences.
 
 </details>
 
@@ -160,12 +175,13 @@ From `SKILL.md`, word for word:
 
 The skill loads when a request looks like one of these:
 
+- "Who owes me money? Here are my invoices and my bank export."
+- "This customer is 40 days late. What do I write?"
 - "Build a list of every tool we pay for or depend on, with limits and usage."
 - "Are we close to any free-tier limit?"
 - "Close last month: bills, usage and receipts."
 - "What does one job in our product really cost?"
 - "Which renewals are coming up?"
-- "Find every SaaS subscription we pay for."
 - "Are we paying for seats nobody uses?"
 
 ## Example prompts
@@ -174,7 +190,7 @@ The skill loads when a request looks like one of these:
 Build our vendor ledger from these accounts: hosting, database, email and job runner.
 Read usage against every free-tier limit and tell me what is above 80 percent.
 Close November: here are the bills. Add unit cost per run.
-Here is our card statement export. Find recurring charges that are not in the ledger and run the ledger check.
+Here are my invoices and the bank export. Who has not paid and what do I send them?
 ```
 
 </details>
@@ -220,7 +236,7 @@ Helper scripts run only where the agent can run code. The Gemini app and the Cla
 
 ### What is Finance Manager Agent?
 
-Finance Manager Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It keeps a dated vendor ledger, reads usage against limits with early warnings, measures unit cost per job and closes the month read-only.
+Finance Manager Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It matches your invoices to the bank, shows who has not paid and prepares the next message. It also checks limits, renewals and seats, measures the cost of one job and closes the month read-only.
 
 ### Is Finance Manager Agent a Claude skill?
 
