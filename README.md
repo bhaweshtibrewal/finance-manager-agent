@@ -23,25 +23,6 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
-<h3>Who owes you money, checked against the bank</h3>
-
-Give it your invoice list and a bank export. Part of a captured run of `who_owes_me.py` on invented files:
-
-```text
-$ python3 who_owes_me.py invoices.csv payments.csv --country uk --today 2026-12-31
-LATE: 5,600.00 GBP on 3 invoices. Largest first:
-  INV-1041  Company B Ltd  2,000.00 GBP  60 days late (400.00 of 2,400.00 came in)
-      law adds: 38.63 GBP interest and a fixed 70 GBP (11.75% a year, 60 days)
-
-PAID TOO MUCH or twice. Tell them before they find out:
-  INV-1046  Company F  350.00 GBP too much, 2 payments (payments.csv line 6, payments.csv line 7)
-
-LOOK before you chase: the same amount came in, but no name or number fits:
-  INV-1045  Company E  480.00 GBP  = payments.csv line 5, 2026-12-14
-```
-
-`--messages` prints the next message for each customer. Rates for the UK, India and 26 EU countries, with sources and dates.
-
 <h3>Seats you pay for and nobody uses</h3>
 
 <img align="right" src="assets/row-2.svg" alt="Seats you pay for and nobody uses: a captured run" width="470">
@@ -70,6 +51,25 @@ The bill divided by real use, next to last month, with the likely reason it move
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
+
+<h3>Who owes you money, checked against the bank</h3>
+
+Give it your invoice list and a bank export. Part of a captured run of `who_owes_me.py` on invented files:
+
+```text
+$ python3 who_owes_me.py invoices.csv payments.csv --country uk --today 2026-12-31
+LATE: 5,600.00 GBP on 3 invoices. Largest first:
+  INV-1041  Company B Ltd  2,000.00 GBP  60 days late (400.00 of 2,400.00 came in)
+      law adds: 38.63 GBP interest and a fixed 70 GBP (11.75% a year, 60 days)
+
+PAID TOO MUCH or twice. Tell them before they find out:
+  INV-1046  Company F  350.00 GBP too much, 2 payments (payments.csv line 6, payments.csv line 7)
+
+LOOK before you chase: the same amount came in, but no name or number fits:
+  INV-1045  Company E  480.00 GBP  = payments.csv line 5, 2026-12-14
+```
+
+`--messages` prints the next message for each customer. Rates for the UK, India and 26 EU countries, with sources and dates.
 
 The skill turns your coding agent into a finance manager for one founder or a small company. It:
 
