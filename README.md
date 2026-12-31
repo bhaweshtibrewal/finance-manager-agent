@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.6.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/finance-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.7.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/finance-manager-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -23,9 +23,17 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
+<h3>A cheque that came back is not paid</h3>
+
+<img align="right" src="assets/row-1.svg" alt="A cheque that came back is not paid: a captured run" width="470">
+
+When the bank sends a payment back, the invoice is open again and you see both lines.
+
+<br clear="all">
+
 <h3>Seats you pay for and nobody uses</h3>
 
-<img align="right" src="assets/row-1.svg" alt="Seats you pay for and nobody uses: a captured run" width="470">
+<img align="right" src="assets/row-2.svg" alt="Seats you pay for and nobody uses: a captured run" width="470">
 
 It sets paid seats against the people who were active, tool by tool.
 
@@ -33,7 +41,7 @@ It sets paid seats against the people who were active, tool by tool.
 
 <h3>Renewals before they bill</h3>
 
-<img align="right" src="assets/row-2.svg" alt="Renewals before they bill: a captured run" width="470">
+<img align="right" src="assets/row-3.svg" alt="Renewals before they bill: a captured run" width="470">
 
 Anything renewing in the next 30 days is flagged with its date.
 
@@ -41,7 +49,7 @@ Anything renewing in the next 30 days is flagged with its date.
 
 <h3>What one job really costs</h3>
 
-<img align="right" src="assets/row-3.svg" alt="What one job really costs: quoted from the worked example" width="470">
+<img align="right" src="assets/row-4.svg" alt="What one job really costs: quoted from the worked example" width="470">
 
 The bill divided by real use, next to last month, with the likely reason it moved.
 
@@ -103,6 +111,7 @@ cd finance-manager-agent/examples
 python3 ../skills/finance-manager-agent/scripts/who_owes_me.py invoices.csv payments.csv --country uk --today 2026-12-31 | tail -n +5 | head -16
 python3 ../skills/finance-manager-agent/scripts/ledger_check.py seats.csv --today 2026-03-10
 python3 ../skills/finance-manager-agent/scripts/ledger_check.py renewals.csv --today 2026-03-10
+python3 ../skills/finance-manager-agent/scripts/who_owes_me.py bills.csv cheque.csv --today 2026-10-01 | grep -e A-12 -e ^CAME
 ```
 
 </details>

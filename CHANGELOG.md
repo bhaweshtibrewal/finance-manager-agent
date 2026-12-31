@@ -2,7 +2,7 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.7.0
 
 - New: a payment with no known name that is exactly one late invoice of each of two customers is named: "One owner for both? Ask before you chase." Both stay in the late list, because it proves nothing.
 - New: `who_owes_me.py` holds money with no invoice against your open invoices, also as the sum of two to four invoices of one customer. It says "8 = 3 + 5 of Company X. Paid under another name? Ask before you chase." These invoices are no longer in the LATE sum, they stand in a line of their own. When more than one customer fits, it names all and decides nothing.
@@ -14,6 +14,8 @@ All notable changes to Finance manager are listed here. Versions follow semantic
 - Fixed: without `--today` it used the clock of the computer. It counts to the last day in the bank export now and says so. If a script of yours runs it without `--today`, look at the days it prints.
 - New: it warns before you ask somebody for the full sum who paid too much on another invoice.
 - New: column names in eleven more languages, days to pay, short invoice numbers in the bank line and one payment for several invoices.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
+- `tools/check_repo.py` is the crew's current copy.
 
 ## v0.6.1
 
