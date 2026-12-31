@@ -40,10 +40,10 @@ Subject: Final reminder: INV-1041, INV-1044
 
 Hi [first name],
 
-INV-1041: 2,000.00 GBP, due 1 November 2026
+INV-1041: 2,000.00 GBP of 2,400.00 is still open, due 1 November 2026. 400.00 came in on 22 December 2026, thank you.
 INV-1044: 600.00 GBP, due 10 December 2026
 
-I have written several times and have no date from you. If the full amount is not here by [day, 7 days from now], I
+I have written several times and have no date from you. If the rest is not here by [day, 7 days from now], I
 [pause the work / close the access] and take the next formal step. The law lets me add this for late payment
 (INV-1041: 38.63 GBP interest and a fixed 70 GBP; INV-1044: 4.06 GBP interest and a fixed 40 GBP).
 

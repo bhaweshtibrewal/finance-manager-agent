@@ -134,3 +134,23 @@ def test_example_adds_up():
     with contextlib.redirect_stdout(out):
         code = w.main([str(ROOT / "examples/invoices.csv"), str(ROOT / "examples/payments.csv"), "--country", "uk", "--today", "2026-12-31"])
     assert code == 1 and "LATE: 5,600.00 GBP on 3 invoices" in out.getvalue()
+
+
+def test_a_message_after_a_part_payment_says_that_it_came_in():
+    """A blind reader of 2026-12-31: a customer who had paid 600 of 1,200 was only told "600.00, due 30 November"."""
+    inv = HEAD + "INV-100,Company B,2026-10-31,2026-11-30,1200,GBP,uk,,,\n"
+    text = run(inv, BANK + "2026-12-14,INV-100,600\n", "--messages")[1].split("---")[-1]
+    assert "INV-100: 600.00 GBP of 1,200.00 is still open, due 30 November 2026. 600.00 came in on 14 December 2026, thank you." in text, text
+    assert "cannot see the rest yet" in text and "cannot see the payment" not in text, text
+    text = run(inv, BANK + "2026-12-14,INV-100,600\n2026-12-20,INV-100,100.50\n", "--messages")[1].split("---")[-1]
+    assert "499.50 GBP of 1,200.00 is still open" in text and "700.50 came in, the last of it on 20 December 2026, thank you." in text, text
+    last = inv.replace("2026-11-30", "2026-10-31").replace("uk,,,", "uk,,,3")
+    assert "If the rest is not here" in run(last, BANK + "2026-12-14,INV-100,600\n", "--messages")[1]
+
+
+def test_a_message_without_a_part_payment_stays_the_same():
+    text = run(ONE, OTHER, "--messages")[1]
+    assert "INV-100: 1,000.00 GBP, due 1 December 2026\n" in text and "I cannot see the payment yet" in text, text
+    two = ONE + "INV-101,Company B,2026-11-01,2026-12-01,500,GBP,uk,,,\n"
+    text = run(two, BANK + "2026-12-14,INV-101,200\n", "--messages")[1].split("---")[-1]
+    assert "INV-100: 1,000.00 GBP, due 1 December 2026\n" in text and "200.00 came in" in text and "cannot see the rest" in text, text

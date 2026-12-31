@@ -2,6 +2,10 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
+## v0.6.1
+
+- Fixed: `who_owes_me.py --messages` wrote "600.00, due 30 November" to a customer who had already paid 600 of 1,200, as if nobody had noticed. The message says now what came in, on which day and what is still open. Messages without a part payment are the same as before.
+
 ## v0.6.0
 
 - New: `scripts/who_owes_me.py` matches your invoices to a bank export. It shows who is late, who paid short, in part or twice, which payment has no invoice and what late payment law adds. `--messages` prints the next message for each customer.

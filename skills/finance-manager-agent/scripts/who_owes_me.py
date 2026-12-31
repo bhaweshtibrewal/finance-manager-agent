@@ -234,15 +234,26 @@ def cash(x):
 
 
 MESSAGES = (  # days late, name, text
-    (1, "1 friendly", "Subject: {numbers}\n\nHi [first name],\n\n{list}\n\n{was} due and I cannot see the payment yet. Is it on its way? If something on the "
+    (1, "1 friendly", "Subject: {numbers}\n\nHi [first name],\n\n{list}\n\n{was} due and I cannot see {rest} yet. Is it on its way? If something on the "
      "invoice is wrong, tell me and I fix it today.\n\nBank details are on the invoice. Please put {ref} in the reference."),
     (8, "2 a date", "Subject: {numbers}: which day will it be paid?\n\nHi [first name],\n\n{list}\n\nThis is still open. Which day will it be paid? One line with the "
      "date is enough. If somebody else approves payments, who is it? I write to them directly."),
     (15, "3 the law", "Subject: {numbers}: {days} days late\n\nHi [first name],\n\n{list}\n\n{law}I would rather have the invoice paid than add to it. If it arrives by "
      "[day, 5 working days from now], I leave the extra out.\n\nIf cash is tight, offer me two dates and two amounts today."),
-    (31, "4 last step", "Subject: Final reminder: {numbers}\n\nHi [first name],\n\n{list}\n\nI have written several times and have no date from you. If the full amount "
+    (31, "4 last step", "Subject: Final reminder: {numbers}\n\nHi [first name],\n\n{list}\n\nI have written several times and have no date from you. If {full} "
      "is not here by [day, 7 days from now], I [pause the work / close the access] and take the next formal step.{law2}\n\nYou can still stop this with one "
      "payment, or with two dates in writing."))
+
+
+def line_for(i, currency):
+    """The invoice in a message. After a part payment it says what came in, or the customer thinks you missed it."""
+    due = f"due {i['due_day'].day} {i['due_day']:%B %Y}"
+    if not i["paid"]:
+        return f"{i['number']}: {cash(i['left'])}{currency}, {due}"
+    day = max(p["date_day"] for p in i["paid"])
+    when = f"on {day.day} {day:%B %Y}"
+    return (f"{i['number']}: {cash(i['left'])}{currency} of {cash(i['sum'])} is still open, {due}. {cash(sum(p['sum'] for p in i['paid']))} came in"
+            + (f" {when}" if len(i["paid"]) == 1 else f", the last of it {when}") + ", thank you.")
 
 
 def main(argv=None):
@@ -401,7 +412,8 @@ def main(argv=None):
             print(step[2].format(numbers=", ".join(i["number"] for i in rows) if len(rows) < 4 else f"{len(rows)} open invoices", days=days,
                                  ref="the invoice number" if len(rows) == 1 else "the invoice numbers",
                                  was="It was" if len(rows) == 1 else "They were", law=law, law2=" " + law.strip() if law else "",
-                                 list="\n".join(f"{i['number']}: {cash(i['left'])}{cur(i)}, due {i['due_day'].day} {i['due_day']:%B %Y}" for i in rows)))
+                                 rest="the rest" if any(i["paid"] for i in rows) else "the payment", full="the rest" if any(i["paid"] for i in rows) else "the full amount",
+                                 list="\n".join(line_for(i, cur(i)) for i in rows)))
     return 1 if late or look or short or over or unread else 0
 
 

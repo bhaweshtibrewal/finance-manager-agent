@@ -24,6 +24,8 @@ rule of thumb, not a law.
 | 3 the law | 15 days | 2 | Names the interest and the fixed sum and offers to leave them out for a payment this week |
 | 4 last step | 31 days | 3 | A last day, then the work stops |
 
+After a part payment the message says what came in, on which day and what is still open.
+
 Phone between 2 and 3. Say: "I am calling about invoice [number]. Which day will it be paid?" Then be silent. Send the
 answer back in one line by email, so the date is in writing.
 
