@@ -2,6 +2,19 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- New: a payment with no known name that is exactly one late invoice of each of two customers is named: "One owner for both? Ask before you chase." Both stay in the late list, because it proves nothing.
+- New: `who_owes_me.py` holds money with no invoice against your open invoices, also as the sum of two to four invoices of one customer. It says "8 = 3 + 5 of Company X. Paid under another name? Ask before you chase." These invoices are no longer in the LATE sum, they stand in a line of their own. When more than one customer fits, it names all and decides nothing.
+- New: it asks PAID TWICE? when the same customer sends the same sum again for an invoice that is already paid. You may owe it back.
+- Fixed: a payment with no name was given to the first invoice in the list with that sum. The invoice dated clearly nearer comes first now and both are named when that is not clear. A payment from a customer you know is never held against the invoice of somebody else. **Run it again if you had a LOOK line.**
+- Fixed: a part payment with an invoice number of two digits ("INV 07") counts now when the name fits too.
+- New: a list of bills you have to pay is named as one and is not read as invoices you sent. When a column has an unknown name, the script says what it may be.
+- Fixed: `who_owes_me.py` counted a cheque or a debit as paid when the bank had sent it back. The invoice is open again and stands under CAME BACK, with both bank lines. **Run it again if you had one.**
+- Fixed: without `--today` it used the clock of the computer. It counts to the last day in the bank export now and says so. If a script of yours runs it without `--today`, look at the days it prints.
+- New: it warns before you ask somebody for the full sum who paid too much on another invoice.
+- New: column names in eleven more languages, days to pay, short invoice numbers in the bank line and one payment for several invoices.
+
 ## v0.6.1
 
 - Fixed: `who_owes_me.py --messages` wrote "600.00, due 30 November" to a customer who had already paid 600 of 1,200, as if nobody had noticed. The message says now what came in, on which day and what is still open. Messages without a part payment are the same as before.

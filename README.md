@@ -67,13 +67,14 @@ PAID TOO MUCH or twice. Tell them before they find out:
 
 LOOK before you chase: the same amount came in, but no name or number fits:
   INV-1045  Company E  480.00 GBP  = payments.csv line 5, 2026-12-14
+  Not in the LATE sum: 480.00 GBP on 1 invoice, until you know.
 ```
 
 `--messages` prints the next message for each customer. Rates for the UK, India and 26 EU countries, with sources and dates.
 
 The skill turns your coding agent into a finance manager for one founder or a small company. It:
 
-0. Matches invoices to the bank: late, short, part, double and unknown payments, what the law adds and the next message.
+0. Matches invoices to the bank: late, short, part, double and unknown payments, cheques that came back, what the law adds and the next message.
 
 1. Builds a vendor ledger: plan, quoted limits, usage, monthly cost, renewal date and account holder, each dated.
 2. Reads usage against limits and warns when less than 20 percent is left.
@@ -99,7 +100,7 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/finance-manager-agent
 cd finance-manager-agent/examples
-python3 ../skills/finance-manager-agent/scripts/who_owes_me.py invoices.csv payments.csv --country uk --today 2026-12-31 | tail -n +3 | head -16
+python3 ../skills/finance-manager-agent/scripts/who_owes_me.py invoices.csv payments.csv --country uk --today 2026-12-31 | tail -n +5 | head -16
 python3 ../skills/finance-manager-agent/scripts/ledger_check.py seats.csv --today 2026-03-10
 python3 ../skills/finance-manager-agent/scripts/ledger_check.py renewals.csv --today 2026-03-10
 ```
@@ -336,8 +337,8 @@ allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
 
 ## What the scripts do not see
 
-`who_owes_me.py`: It does not see cash, payments to another account, credit notes or a payer whose name differs from the invoice.
-Interest is counted on what is open today. EU rates are in the table until 31 December 2026, later days are named and not counted.
+`who_owes_me.py`: It does not see cash, payments to another account or credit notes. When the payer's name differs from the invoice it only asks (LOOK or LOOK FIRST) and never counts the invoice as paid.
+A list of bills you have to pay is named as one and not read. Interest is counted on what is open on the last day of the export or on `--today`. EU rates are in the table until 31 December 2026, later days are named and not counted.
 
 `ledger_check.py`: It does not see a vendor that is not in the ledger, or whether a number you typed is true.
 It does not convert units or currencies, and it refuses a decimal comma (1,5) instead of guessing.

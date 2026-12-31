@@ -23,7 +23,7 @@ prepare the next message for each late customer and check the bills. You read on
 
 1. Ask for the invoice list, the bank export and the country of the company. Run `who_owes_me.py --messages`.
 2. Give the late total, what needs a look before anybody is chased, who paid twice and one message for each customer.
-3. Settle the LOOK lines with the user and run again. An amount alone never proves a payment.
+3. Settle the LOOK and LOOK FIRST lines with the user and run again. An amount alone never proves a payment.
 4. Pick the message by how often the user already asked. Skip invoices on hold (`references/get-paid.md`).
 5. Name late payment law only from the third message on and only from the table.
 6. For bills: fill the ledger, run `ledger_check.py`, close the month (`references/usage-and-close.md`).

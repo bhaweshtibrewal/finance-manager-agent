@@ -10,7 +10,7 @@ General information, read on 31 December 2026. A lawyer or your chamber of comme
 - `hold`: yes when the customer disputes the invoice or a talk is open. Nobody on hold gets a message.
 - `type`: consumer for a private person. The interest below is for business customers only.
 
-The bank export needs a date, a description and an amount. Money going out is left alone.
+The bank export needs a date, a description and an amount. Money going out is left alone, except a payment that the bank sent back.
 
 ## The four messages
 

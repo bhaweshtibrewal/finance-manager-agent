@@ -12,6 +12,8 @@ Invented company, customers and numbers. One founder in the UK, eight invoices, 
 ```text
 $ python3 scripts/who_owes_me.py invoices.csv payments.csv --country uk --today 2026-12-31 --messages
 8 invoices, 7 payments in, 1 line of money out left alone. Last payment in: 2026-12-29.
+Counted to 2026-12-31.
+CAREFUL: the bank export starts on 2026-11-20. INV-1041, INV-1044, INV-1045 are older: a payment before that day is not in it. Look there first.
 
 LATE: 5,600.00 GBP on 3 invoices. Largest first:
   INV-1047  Company G  3,000.00 GBP  11 days late  ON HOLD, do not chase
@@ -29,6 +31,7 @@ PAID TOO MUCH or twice. Tell them before they find out:
 
 LOOK before you chase: the same amount came in, but no name or number fits:
   INV-1045  Company E  480.00 GBP  = payments.csv line 5, 2026-12-14
+  Not in the LATE sum: 480.00 GBP on 1 invoice, until you know.
 
 MONEY IN WITH NO INVOICE: 212.40 in 1 payment. Your accountant will ask what each one is:
   2026-12-29  212.40  payments.csv line 9

@@ -39,8 +39,8 @@ No invoice list: take the numbers from the invoices in the folder or the chat, w
 Give the user four things from the output, in this order:
 
 1. The total that is late and the largest one.
-2. What needs a look before anybody is chased: a same amount with no name, a part payment, one that is a few percent short.
-3. Who paid twice. Tell that customer first: it earns more trust than it costs.
+2. What needs a look before anybody is chased (LOOK FIRST and LOOK: the second is not in the LATE sum): a same amount with no name, a part payment, one that is a few percent short.
+3. Who paid twice. Tell that customer first: it earns more trust than it costs. PAID TWICE? is a question: check the bank line before.
 4. The messages, one for each customer.
 
 No Python: match by invoice number first, then by name and amount. Never call an invoice paid because the amount alone fits.
@@ -142,7 +142,7 @@ paths or secrets.
 - `references/worked-example.md`, `references/ledger-template.md`, `references/ledger-template.csv`,
   `references/usage-and-close.md`, `references/vendor-limits-checklist.md`.
 - `scripts/who_owes_me.py`: invoices against the bank. It does not see cash, another account, credit notes or a payer whose
-  name differs from the invoice. Interest is counted on what is open today.
+  name differs from the invoice (at most a LOOK). Interest is counted on what is open on the last day of the export or on `--today`.
 - `scripts/ledger_check.py`: the ledger. It does not see a vendor that is not listed, does not convert units or currencies
   and refuses a decimal comma (1,5) instead of guessing. It reads its three numbers from `.crew/` by itself. Flags win.
 

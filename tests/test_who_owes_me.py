@@ -19,7 +19,7 @@ def run(invoices, bank, *args, today="2026-12-31"):
         a.write_bytes(invoices if isinstance(invoices, bytes) else invoices.encode())
         b.write_bytes(bank if isinstance(bank, bytes) else bank.encode())
         try:
-            code = w.main([str(a), str(b), "--today", today, *args])
+            code = w.main([str(a), str(b), *(["--today", today] if today else []), *args])
         except SystemExit as e:
             code = e.code
     return code, out.getvalue()
@@ -154,3 +154,241 @@ def test_a_message_without_a_part_payment_stays_the_same():
     two = ONE + "INV-101,Company B,2026-11-01,2026-12-01,500,GBP,uk,,,\n"
     text = run(two, BANK + "2026-12-14,INV-101,200\n", "--messages")[1].split("---")[-1]
     assert "INV-100: 1,000.00 GBP, due 1 December 2026\n" in text and "200.00 came in" in text and "cannot see the rest" in text, text
+
+
+# --- found in a blind trial with two real-looking exports, 31 December 2026 -----------------------------------
+SHORT = ("invoice,client,issued,due,amount_eur\n2026-044,Holm,2026-10-12,2026-10-26,476.00\n2026-045,Verlag Sechsacht,2026-10-20,2026-11-19,2261.00\n"
+         "2026-047,Hofladen Quitte,2026-11-09,2026-11-23,1190.00\n")
+TWO = "date,name,reference,amount,balance\n"
+
+
+def test_an_amount_column_with_its_currency_is_read():
+    out = run(SHORT, TWO + "2026-12-30,Someone,x,77.00,1\n")[1]
+    assert "LATE: 3,927.00 EUR on 3 invoices" in out, out
+    out = run(SHORT.replace("amount_eur", "Amount due"), TWO + "2026-12-30,Someone,x,77.00,1\n")[1]
+    assert "LATE: 3,927.00 on 3 invoices" in out and "DUE" not in out, out
+
+
+def test_a_short_number_with_the_name_is_a_part_payment():
+    out = run(SHORT, TWO + "2026-11-23,Verlag Sechsacht,RE 045,2000.00,1\n")[1]
+    assert "2026-045  Verlag Sechsacht  261.00 EUR  42 days late (2,000.00 of 2,261.00 came in)" in out, out
+
+
+def test_a_short_number_needs_the_name_or_the_amount():
+    out = run(SHORT, TWO + "2026-11-23,Somebody,RE 045,2000.00,1\n")[1]
+    assert "2,000.00 of" not in out and "MONEY IN WITH NO INVOICE: 2,000.00" in out, out
+    assert "Paid in full: 1" in run(SHORT, TWO + "2026-11-23,Somebody,Rechnung 45,2261.00,1\n")[1]
+    assert "Paid in full: 0" in run(SHORT, TWO + "2026-10-19,Verlag Sechsacht,RE 045,2261.00,1\n")[1]  # before the invoice existed: last year's 045
+
+
+def test_a_short_number_that_two_invoices_share_is_not_guessed():
+    twice = SHORT + "2025-045,Other,2025-10-20,2025-11-19,99.00\n"
+    out = run(twice, TWO + "2026-11-23,Somebody,RE 045,5.00,1\n")[1]
+    assert "Paid in full: 0" in out and "came in)" not in out, out
+
+
+def test_a_number_glued_to_inv():
+    plain = "number,customer,due,amount\n2290,Nomvula,2026-11-18,500\n229,Other,2026-11-18,70\n"
+    out = run(plain, BANK + "2026-11-30,INV2290,500\n")[1]
+    assert "Paid in full: 1" in out and "229  Other" in out and "2290  Nomvula" not in out, out
+
+
+def test_one_payment_for_several_invoices():
+    for ref, amount, want in (("RE 044, 045 und 047", "3927.00", "Paid in full: 3"), ("2026-044 and 2026-045", "2737.00", "Paid in full: 2"), ("INV 044/047", "1666.00", "Paid in full: 2")):
+        out = run(SHORT, TWO + f'2026-12-01,Somebody,"{ref}",{amount},1\n')[1]
+        assert want in out, (ref, out)
+
+
+def test_one_payment_for_several_less_a_bank_fee_is_short_not_late():
+    out = run(SHORT, TWO + "2026-12-01,Somebody,RE 045 and 047,3441.00,1\n")[1]
+    assert "PAID SHORT" in out and "2026-047  Hofladen Quitte  10.00 EUR missing of 1,190.00" in out and "Paid in full: 1" in out, out
+
+
+def test_listed_numbers_with_another_sum_are_looked_at_not_guessed():
+    out = run(SHORT, TWO + "2026-12-01,Somebody,RE 045 and 047,1000.00,1\n")[1]
+    assert "Paid in full: 0" in out and out.count("the sum of the numbers named there does not fit") == 2, out
+
+
+def test_a_parent_company_that_pays_two_invoices_with_no_name_is_a_look():
+    inv = "invoice,client,due,amount_zar\n2291,Kaapbrook Foods,2026-11-25,18400\n2296,Kaapbrook Foods,2026-12-09,9775\n2297,Tafelkop,2026-12-23,12650\n"
+    code, out = run(inv, TWO + "2026-12-11,HALDEN GROUP TREASURY,VENDOR RUN 1112,28100.00,1\n", "--messages")
+    assert "28,100.00 ZAR = 2291 + 2296 of Kaapbrook Foods, 75.00 short. Paid under" in out and "LATE: 12,650.00 ZAR on 1 invoice" in out and "--- Kaapbrook" not in out, out
+
+
+def test_a_name_without_its_accent_and_a_gap_in_the_numbers():
+    out = run(SHORT.replace("Holm", "B\u00e4ckerei Holm"), TWO + "2026-12-01,BACKEREI HOLM,thanks,476.00,1\n")[1]
+    assert "Paid in full: 1" in out and "NUMBERS MISSING in the invoice list: 46." in out, out
+
+
+def test_the_age_of_the_export_counts_from_its_last_line():
+    assert "the bank export ends" not in run(SHORT, TWO + "2026-12-01,A,x,5,1\n2026-12-30,Rent,x,-640,1\n")[1]
+
+
+def test_headers_in_other_languages():
+    bank = "Buchungstag;Verwendungszweck;Betrag\n30.12.2026;Etwas anderes;77,00\n"
+    for head, row in (("Rechnungsnr.;Kunde;Betrag;Fällig am", "R-100;Holm;1.250,00;01.12.2026"),
+                      ("N° facture;Client;Montant TTC;Date d'échéance", "R-100;Holm;1250,00;01.12.2026"),
+                      ("Nº factura;Cliente;Importe;Vencimiento", "R-100;Holm;1250,00;01.12.2026"),
+                      ("Numero;Cliente;Importo;Scadenza", "R-100;Holm;1250,00;01.12.2026"),
+                      ("Factuurnummer;Klant;Bedrag;Vervaldatum", "R-100;Holm;1250,00;01.12.2026"),
+                      ("Fakturanr;Kunde;Beløb;Forfaldsdato", "R-100;Holm;1250,00;01.12.2026"),
+                      ("Nr faktury;Nabywca;Kwota brutto;Termin płatności", "R-100;Holm;1250,00;01.12.2026"),
+                      ("Faktura;Kund;Belopp;Förfallodatum", "R-100;Holm;1 250,00;01.12.2026")):
+        code, out = run(f"{head}\n{row}\n", bank, "--dates", "dmy")
+        assert code == 1 and "R-100  Holm  1,250.00" in out and "30 days late" in out, (head, out)
+
+
+SWISS = "nr,date,to,what,chf,pay within days\n26-031,2026-09-22,Verein Hof,run,760.00,30\n26-032,2026-10-05,M. and L. Tanner,wedding,2380.00,10\n26-033,2026-12-20,Museum,views,1900.00,30\n"
+
+
+def test_a_column_called_chf_and_pay_within_days():
+    code, out = run(SWISS, "date,text,chf\n2026-10-01,Rent,-680\n2026-10-21,Credit Tanner Marie pictures,2380.00\n2026-12-28,Fee,-5\n")
+    assert code == 1 and "26-031  Verein Hof  760.00 CHF  70 days late" in out and "assumed" not in out, out
+    assert "Paid in full: 1" in out and "Not due yet: 1,900.00 CHF" in out, out
+    assert "export starts on 2026-10-01. 26-031 is older" in out, out
+
+
+def test_two_currency_columns_are_not_guessed():
+    code, out = run("nr,to,date,chf,eur\n1,B,2026-10-01,5,\n", OTHER)
+    assert code == 2 and "CHF and EUR" in out, out
+
+
+CHEQUE = BANK + "2026-12-10,COMPANY B INV-100 CHEQUE,1000\n2026-12-14,COMPANY B CHEQUE RETURNED INV-100,-1000\n2026-12-14,FEE RETURNED CHEQUE,-10\n2026-12-30,OTHER,77\n"
+
+
+def test_a_cheque_that_came_back_is_not_paid():
+    code, out = run(ONE, CHEQUE, "--messages")
+    assert code == 1 and "INV-100  Company B  1,000.00 GBP  30 days late" in out and "Paid in full: 0" in out, out
+    assert "CAME BACK" in out and "in on 2026-12-10 (bank.csv line 2), back on 2026-12-14 (bank.csv line 3)" in out, out
+    assert "Your payment of 10 December 2026 came back from the bank on 14 December 2026" in out and "LOOK, money" not in out, out
+
+
+def test_paid_again_after_it_came_back_is_paid():
+    out = run(ONE, CHEQUE + "2026-12-29,COMPANY B INV-100,1000\n")[1]
+    assert "LATE: 0" in out and "Paid in full: 1" in out and "CAME BACK" in out, out
+
+
+def test_came_back_in_other_words_and_with_a_column_for_money_out():
+    for text in ("Rücklastschrift Company B", "Company B REJET PRELEVEMENT", "devolucion Company B", "UNPAID ITEM COMPANY B"):
+        out = run(ONE, "Date,Description,Debit,Credit\n2026-12-10,COMPANY B,,1000\n2026-12-14," + text + ",1000,\n")[1]
+        assert "CAME BACK" in out and "INV-100  Company B  1,000.00 GBP  30 days late" in out, (text, out)
+
+
+def test_the_same_sum_out_without_a_word_is_only_look():
+    out = run(ONE, BANK + "2026-12-10,COMPANY B INV-100,1000\n2026-12-14,COMPANY B,-1000\n")[1]
+    assert "Paid in full: 1" in out and "money may have gone back" in out and "bank.csv line 3" in out, out
+    out = run(ONE, BANK + "2026-12-10,COMPANY B INV-100,1000\n2026-12-14,RENT,-1000\n2026-12-15,HOSTING RETURN FLIGHT,-55\n")[1]
+    assert "gone back" not in out and "CAME BACK" not in out, out
+
+
+def test_without_a_day_the_export_decides_and_not_the_clock():
+    out = run(ONE, OTHER, today="")[1]
+    assert "29 days late" in out and "Counted to 2026-12-30, the last day of the bank export" in out, out
+    assert "Counted to 2026-12-31.\n" in run(ONE, OTHER)[1]
+
+
+def test_who_paid_too_much_is_not_asked_for_the_full_sum():
+    two = ONE + "INV-101,Company B,2026-11-05,2026-12-05,1600,GBP,uk,,,\n"
+    out = run(two, BANK + "2026-12-10,COMPANY B INV-100,1000\n2026-12-20,COMPANY B INV-100,1000\n", "--messages")[1]
+    assert "CAREFUL: they paid 1,000.00 GBP too much on INV-100" in out and "DO NOT SEND AS IT IS" in out, out
+
+
+# --- money that fits an invoice only by its sum, 31 December 2026 ----------------------------------------------
+ORCHARD = ("number,customer,date,due,amount\nK-301,Dovecote Inn,2026-08-03,2026-09-02,730\nK-302,Millrace Yard,2026-08-20,2026-09-19,415\n"
+           "K-303,Dovecote Inn,2026-08-24,2026-09-23,1290\nK-304,Alder Hall,2026-08-28,2026-09-27,88\n")
+
+
+def test_money_with_no_name_that_is_two_invoices_of_one_customer():
+    code, out = run(ORCHARD, BANK + "2026-09-28,QUILLON GROUP RUN 7,2020\n", "--messages")
+    assert code == 1 and "2,020.00 = K-301 + K-303 of Dovecote Inn. Paid under another name? Ask before you chase. (bank.csv line 2, 2026-09-28)" in out, out
+    assert "LATE: 503.00 on 2 invoices" in out and "Not in the LATE sum: 2,020.00 on 2 invoices" in out, out
+    assert "MONEY IN WITH NO INVOICE" not in out and "--- Dovecote" not in out and "QUILLON" not in out, out
+
+
+def test_two_customers_whose_invoices_fit_are_both_named_and_nothing_is_decided():
+    inv = ORCHARD + "K-305,Tern Quay,2026-08-10,2026-09-09,2020\n"
+    out = run(inv, BANK + "2026-09-28,QUILLON GROUP,2020\n")[1]
+    assert "2,020.00 = K-305 of Tern Quay or K-301 + K-303 of Dovecote Inn. More than one fits, so nothing is decided" in out, out
+    assert "LATE: 503.00 on 2 invoices" in out, out
+
+
+def test_a_sum_that_fits_in_too_many_ways_proves_nothing():
+    inv = "number,customer,date,due,amount\n" + "".join(f"K-31{n},Dovecote Inn,2026-08-0{n},2026-09-0{n},100\n" for n in range(1, 7))
+    out = run(inv, BANK + "2026-09-28,QUILLON GROUP,200\n")[1]
+    assert "LATE: 600.00 on 6 invoices" in out and "fits your open invoices in 15 ways" in out, out
+
+
+def test_the_nearer_invoice_wins_and_a_draw_is_a_look_for_both():
+    inv = "number,customer,date,due,amount\nK-401,Dovecote Inn,2026-06-01,2026-07-01,640\nK-402,Tern Quay,2026-09-01,2026-10-01,640\n"
+    out = run(inv, BANK + "2026-09-29,TRANSFER 5,640\n")[1]
+    assert "K-402  Tern Quay  640.00  = bank.csv line 2, 2026-09-29 (K-401 of Dovecote Inn fits too, but is dated further away)" in out, out
+    assert "LATE: 640.00 on 1 invoice" in out and "K-401  Dovecote Inn  640.00  183 days late" in out, out
+    draw = inv.replace("2026-06-01,2026-07-01", "2026-09-03,2026-10-03")
+    for rows in (draw, "\n".join([draw.split("\n")[0], *draw.split("\n")[2:0:-1]]) + "\n"):
+        out = run(rows, BANK + "2026-10-02,TRANSFER 5,640\n")[1]
+        assert "LATE: 0 on 0" in out and "K-401 of Dovecote Inn" in out and "K-402 of Tern Quay" in out and "nothing is decided" in out, out
+    out = run(draw, BANK + "2026-10-02,TRANSFER 5,640\n2026-10-03,TRANSFER 6,640\n")[1]
+    assert "LATE: 0 on 0" in out and out.count("nothing is decided") == 2, out
+
+
+def test_one_payment_that_is_sure_leaves_the_other_invoice_for_the_other_payment():
+    inv = ORCHARD + "K-306,Dovecote Inn,2026-09-20,2026-10-20,730\n"
+    out = run(inv, BANK + "2026-09-18,QUILLON 1,1145\n2026-09-24,QUILLON 2,2020\n2026-10-19,QUILLON 3,730\n")[1]
+    assert "2,020.00 = K-301 + K-303 of Dovecote Inn" in out and "K-306  Dovecote Inn  730.00  = bank.csv line 4" in out, out
+
+
+def test_a_payer_you_know_does_not_pay_for_somebody_else():
+    out = run(ORCHARD + "K-307,Tern Quay,2026-08-20,2026-09-19,88\n", BANK + "2026-09-28,ALDER HALL,88\n2026-10-05,ALDER HALL OCT,88\n")[1]
+    assert "K-307  Tern Quay  88.00  103 days late" in out and "LOOK" not in out, out
+
+
+def test_paid_twice_by_name_is_said():
+    inv = ORCHARD + "K-308,Alder Hall,2026-10-28,2026-11-27,300\n"
+    code, out = run(inv, BANK + "2026-09-28,ALDER HALL K-304,88\n2026-10-05,ALDER HALL OCT,88\n", "--messages")
+    assert "PAID TWICE? You may owe Alder Hall the sum back: 88.00 for K-304 came in on 2026-09-28 (bank.csv line 2) and again on 2026-10-05 (bank.csv line 3)" in out, out
+    assert "MONEY IN WITH NO INVOICE" not in out and "CAREFUL: they paid 88.00 perhaps twice for K-304" in out and "DO NOT SEND AS IT IS" in out, out
+    code, out = run(ORCHARD.split("K-302")[0].replace("730", "88"), BANK + "2026-09-01,DOVECOTE INN,88\n2026-09-20,DOVECOTE INN,88\n")
+    assert code == 1 and "PAID TWICE?" in out, out
+
+
+def test_not_twice_when_it_was_before_the_invoice_or_names_another_one():
+    for line in ("2026-08-01,ALDER HALL,88", "2026-10-05,ALDER HALL INV K-277,88", "2026-10-05,ALDER HALL INVOICE 2026-277,88", "2026-10-05,ALDER HALL,87"):
+        out = run(ORCHARD, BANK + "2026-09-28,ALDER HALL K-304,88\n" + line + "\n")[1]
+        assert "PAID TWICE" not in out and "(from Alder Hall, fits none of their open invoices)" in out, (line, out)
+
+
+def test_half_paid_with_a_number_of_two_digits():
+    inv = "number,customer,date,due,amount\n07,Alder Hall,2026-08-28,2026-09-27,500\n08,Tern Quay,2026-08-28,2026-09-27,90\n"
+    out = run(inv, BANK + "2026-09-28,ALDER HALL PART OF INV 07,250\n2026-09-29,ALDER HALL INV 08,20\n")[1]
+    assert "07  Alder Hall  250.00  95 days late (250.00 of 500.00 came in)" in out and "08  Tern Quay  90.00  95 days late\n" in out, out
+
+
+def test_a_list_of_bills_is_named_as_one():
+    for head in ("bill,date,from,for,amount", "invoice,supplier,due,amount", "number,due,amount,paid", "Rechnung;Lieferant;Datum;Betrag", "invoice no,vendor name,due date,total"):
+        cut = ";" if ";" in head else ","
+        code, out = run(head + "\n" + cut.join(("ab-1", "Quoin", "2026-09-01", "2026-09-02", "70")[:len(head.split(cut))]) + "\n", OTHER)
+        assert code == 2 and "a list of bills to pay, not of invoices you sent" in out and "Nobody on it owes you" in out, (head, out)
+    assert run("number,customer,due,amount,paid\nK-1,Alder Hall,2026-09-01,70,no\n", OTHER)[0] == 1
+
+
+def test_an_unknown_header_names_the_columns_and_a_guess():
+    code, out = run("ref,whom,deadline,sum of it\nK-1,Alder Hall,2026-09-01,70.00\nK-2,Tern Quay,2026-09-02,75.00\n", OTHER)
+    assert code == 2 and "The header read was: ref, whom, deadline, sum of it" in out, out
+    assert "My guess: ref = number, whom = customer, sum of it = amount, deadline = due" in out and "bills" not in out, out
+    code, out = run("ref,x\n,\n", OTHER)
+    assert code == 2 and "guess" not in out, out
+
+
+def test_the_rest_of_a_part_payment_that_comes_with_no_name_is_a_look():
+    out = run(ORCHARD, BANK + "2026-09-20,MILLRACE YARD K-302,400\n2026-10-01,TRANSFER 9,15\n")[1]
+    assert "K-302  Millrace Yard  15.00  = bank.csv line 3" in out and "PAID SHORT" not in out and "Not in the LATE sum: 15.00" in out, out
+
+
+def test_money_that_is_one_invoice_of_each_of_two_customers():
+    """One owner of two firms pays both at once. It proves nothing, so both stay late, but nobody gets a reminder unseen."""
+    pay = BANK + "2026-09-28,QUILLON GROUP RUN 7,1145\n"
+    code, out = run(ORCHARD, pay, "--messages")
+    assert code == 1 and "1,145.00  bank.csv line 2  = K-301 of Dovecote Inn + K-302 of Millrace Yard? One owner for both? Ask before you chase" in out, out
+    assert "LATE: 2,523.00 on 4 invoices" in out and out.count("LOOK FIRST: 1,145.00 came in on 2026-09-28 (bank.csv line 2)") == 4 and "QUILLON" not in out, out
+    twin = ORCHARD + "K-305,Tern Quay,2026-08-28,2026-09-27,415\n"
+    assert "One owner" not in run(twin, pay)[1] and "One owner" not in run(ORCHARD, BANK + "2026-08-10,QUILLON,1145\n")[1]
