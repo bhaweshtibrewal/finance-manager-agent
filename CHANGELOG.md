@@ -2,9 +2,10 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.10.0
 
 - Changed: when nobody is late and nothing has to go, it says so in the first line and stops.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
 
 ## v0.9.0
 
