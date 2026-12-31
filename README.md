@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Finance Manager Agent: A dated vendor ledger, usage alerts and a read-only month close. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Finance Manager Agent: The finance manager that finds who has not paid you. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Finance Manager Agent: AI agent skill for Claude, ChatGPT and Gemini
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of ledger_check.py: six vendors, with one near its limit, one renewing, one that costs less by the year and one not checked for 99 days." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of who_owes_me.py: three late invoices with the interest the law adds, one paid short, one paid twice and one to look at before you chase." width="100%"></picture></p>
 
 </div>
 
@@ -25,7 +25,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3>Seats you pay for and nobody uses</h3>
 
-<img align="right" src="assets/row-2.svg" alt="Seats you pay for and nobody uses: a captured run" width="470">
+<img align="right" src="assets/row-1.svg" alt="Seats you pay for and nobody uses: a captured run" width="470">
 
 It sets paid seats against the people who were active, tool by tool.
 
@@ -33,7 +33,7 @@ It sets paid seats against the people who were active, tool by tool.
 
 <h3>Renewals before they bill</h3>
 
-<img align="right" src="assets/row-3.svg" alt="Renewals before they bill: a captured run" width="470">
+<img align="right" src="assets/row-2.svg" alt="Renewals before they bill: a captured run" width="470">
 
 Anything renewing in the next 30 days is flagged with its date.
 
@@ -41,13 +41,13 @@ Anything renewing in the next 30 days is flagged with its date.
 
 <h3>What one job really costs</h3>
 
-<img align="right" src="assets/row-4.svg" alt="What one job really costs: quoted from the worked example" width="470">
+<img align="right" src="assets/row-3.svg" alt="What one job really costs: quoted from the worked example" width="470">
 
 The bill divided by real use, next to last month, with the likely reason it moved.
 
 <br clear="all">
 
-**What it won't do:** spend decisions or the monthly finance pack (use the [Chief Financial Officer Agent](https://github.com/bhaweshtibrewal/chief-financial-officer-agent)) or cloud allowances (use the [Cloud Cost Controller Agent](https://github.com/bhaweshtibrewal/cloud-cost-controller-agent)).
+**What it won't do:** spend decisions or runway (use the [Chief Financial Officer Agent](https://github.com/bhaweshtibrewal/chief-financial-officer-agent)), cloud allowances (use the [Cloud Cost Controller Agent](https://github.com/bhaweshtibrewal/cloud-cost-controller-agent)) or finding forgotten subscriptions in a bank export (use the [Operations Manager Agent](https://github.com/bhaweshtibrewal/operations-manager-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
@@ -99,21 +99,12 @@ wrapped. To repeat them:
 ```bash
 git clone https://github.com/bhaweshtibrewal/finance-manager-agent
 cd finance-manager-agent/examples
-python3 ../skills/finance-manager-agent/scripts/who_owes_me.py invoices.csv payments.csv --country uk --today 2026-12-31 --messages
-python3 ../skills/finance-manager-agent/scripts/ledger_check.py ledger.csv --today 2026-03-10
+python3 ../skills/finance-manager-agent/scripts/who_owes_me.py invoices.csv payments.csv --country uk --today 2026-12-31 | tail -n +3 | head -16
 python3 ../skills/finance-manager-agent/scripts/ledger_check.py seats.csv --today 2026-03-10
 python3 ../skills/finance-manager-agent/scripts/ledger_check.py renewals.csv --today 2026-03-10
 ```
 
 </details>
-
-## What the scripts do not see
-
-`who_owes_me.py`: It does not see cash, payments to another account, credit notes or a payer whose name differs from the invoice.
-Interest is counted on what is open today. EU rates are in the table until 31 December 2026, later days are named and not counted.
-
-`ledger_check.py`: It does not see a vendor that is not in the ledger, or whether a number you typed is true.
-It does not convert units or currencies, and it refuses a decimal comma (1,5) instead of guessing.
 
 ## Quick install
 
@@ -337,6 +328,19 @@ pip install skills-ref && agentskills validate skills/finance-manager-agent   # 
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
+
+<details>
+<summary><b>More</b></summary>
+
+## What the scripts do not see
+
+`who_owes_me.py`: It does not see cash, payments to another account, credit notes or a payer whose name differs from the invoice.
+Interest is counted on what is open today. EU rates are in the table until 31 December 2026, later days are named and not counted.
+
+`ledger_check.py`: It does not see a vendor that is not in the ledger, or whether a number you typed is true.
+It does not convert units or currencies, and it refuses a decimal comma (1,5) instead of guessing.
 
 </details>
 
