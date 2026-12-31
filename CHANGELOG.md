@@ -2,9 +2,10 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.8.0
 
 - Fixed: a bank export whose columns are only called "in" and "out", also with the currency ("in_CHF"), is read now.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
 
 ## v0.7.0
 
