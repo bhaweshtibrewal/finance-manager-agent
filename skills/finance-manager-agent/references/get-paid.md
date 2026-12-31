@@ -14,7 +14,7 @@ The bank export needs a date, a description and an amount. Money going out is le
 
 ## The four messages
 
-`who_owes_me.py --messages` prints them filled in, one for each customer, all late invoices together. The days are our
+`who_owes_me.py --messages` prints them filled in, one for each customer, all late invoices together. No message where money in the bank could be that invoice. The days are our
 rule of thumb, not a law.
 
 | Message | Not before | Asked so far | What it does |

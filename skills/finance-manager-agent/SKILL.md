@@ -39,9 +39,9 @@ No invoice list: take the numbers from the invoices in the folder or the chat, w
 Give the user four things from the output, in this order:
 
 1. The total that is late and the largest one.
-2. What needs a look before anybody is chased (LOOK FIRST and LOOK: the second is not in the LATE sum): a same amount with no name, a part payment, one that is a few percent short.
+2. What needs a look before anybody is chased (NOT SURE, LOOK FIRST and LOOK, not in the LATE sum). No message for these, also not one of your own, until the user has looked: then `--checked` with the number.
 3. Who paid twice. Tell that customer first: it earns more trust than it costs. PAID TWICE? is a question: check the bank line before.
-4. The messages, one for each customer.
+4. The messages, one for each customer. NO MESSAGES or "tax withheld" (`--withheld 10`): say why in one sentence. Card payouts: ask for the list of the service and add it as a bank file.
 
 No Python: match by invoice number first, then by name and amount. Never call an invoice paid because the amount alone fits.
 

@@ -2,6 +2,19 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- Fixed: `who_owes_me.py --messages` could write to a customer who had paid under another name, less a fee, less a tax or through a card service. It writes only when nothing in the bank file speaks for a payment. Else it names the line to look at first. When more than a third of the late invoices are in doubt or more than a third of the money in has no owner, it writes no message at all and calls the list NOT SURE. **Run it again before you send a reminder.**
+- New: `--checked 101,102` gives the message back for invoices you have looked up. `--checked payouts` says the same for the list of your card service.
+- New: tax that customers keep back for the tax office is no longer called a debt. It is seen when several payments are short by the same percent, when the bank line names the tax or with `--withheld 10`. **Run it again if your customers withhold tax.**
+- New: payouts of Stripe, PayPal, SumUp and other card services stand in a line of their own and are never matched to one invoice by their sum. Give the list of the service as one more bank file: it says who paid and the payout is not counted twice.
+- Fixed: names that the bank cuts or shortens, with ue for ü or with the last name first, count as paid when the sum is right. **Run it again if you had many late invoices.**
+- Fixed: a debit or cheque that the bank sent back with its fee in the same line opens the invoice again. More words for it in German, Swiss, Dutch, French, Spanish, Italian, Indian, British and American exports. One cheque out of a larger deposit is named too.
+- Fixed: "Betrag brutto", "Montant TTC", "total incl. VAT" and similar columns are read. With two sum columns the one with tax is taken and the output says which.
+- Fixed: a Dutch export with a column "Af Bij" and others with Dr or Cr counted money out as money in. **Run it again if yours has one.**
+- New: lines above the header, a cash discount of 1 to 5% over several invoices, payments that are pending or were declined, money moved between two of your accounts, an order number in the bank line, a payment in another currency, a status column that says paid and the same invoice sent twice.
+- Changed: dates with dots are read day first and so are all dates when `--country` is given. Large files are read much faster.
+
 ## v0.8.0
 
 - Fixed: a bank export whose columns are only called "in" and "out", also with the currency ("in_CHF"), is read now.

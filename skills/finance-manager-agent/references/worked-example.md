@@ -33,8 +33,7 @@ LOOK before you chase: the same amount came in, but no name or number fits:
   INV-1045  Company E  480.00 GBP  = payments.csv line 5, 2026-12-14
   Not in the LATE sum: 480.00 GBP on 1 invoice, until you know.
 
-MONEY IN WITH NO INVOICE: 212.40 in 1 payment. Your accountant will ask what each one is:
-  2026-12-29  212.40  payments.csv line 9
+CARD AND PAYOUT SERVICES: 212.40 in 1 payment. Each is money of many sales less the fee, so none is matched to one invoice. Export the list of the service and give it as one more bank file: it says who paid.
 
 Not due yet: 900.00 GBP on 1 invoice. Paid in full: 1.
 

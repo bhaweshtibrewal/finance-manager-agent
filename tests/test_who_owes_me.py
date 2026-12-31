@@ -26,7 +26,8 @@ def run(invoices, bank, *args, today="2026-12-31"):
 
 
 ONE = HEAD + "INV-100,Company B,2026-11-01,2026-12-01,1000,GBP,uk,,,\n"
-OTHER = BANK + "2026-12-30,SOMETHING ELSE,77.00\n"
+EARLY = "2026-10-01,RENT,-5\n"  # an export that starts after the due day gives no message
+OTHER = BANK + "2026-12-30,SOMETHING ELSE,77.00\n" + EARLY
 
 
 def test_empty_header_only_and_missing_column_stop_the_run():
@@ -139,20 +140,20 @@ def test_example_adds_up():
 def test_a_message_after_a_part_payment_says_that_it_came_in():
     """A blind reader of 2026-12-31: a customer who had paid 600 of 1,200 was only told "600.00, due 30 November"."""
     inv = HEAD + "INV-100,Company B,2026-10-31,2026-11-30,1200,GBP,uk,,,\n"
-    text = run(inv, BANK + "2026-12-14,INV-100,600\n", "--messages")[1].split("---")[-1]
+    text = run(inv, BANK + "2026-12-14,INV-100,600\n" + EARLY, "--messages")[1].split("---")[-1]
     assert "INV-100: 600.00 GBP of 1,200.00 is still open, due 30 November 2026. 600.00 came in on 14 December 2026, thank you." in text, text
     assert "cannot see the rest yet" in text and "cannot see the payment" not in text, text
-    text = run(inv, BANK + "2026-12-14,INV-100,600\n2026-12-20,INV-100,100.50\n", "--messages")[1].split("---")[-1]
+    text = run(inv, BANK + "2026-12-14,INV-100,600\n2026-12-20,INV-100,100.50\n" + EARLY, "--messages")[1].split("---")[-1]
     assert "499.50 GBP of 1,200.00 is still open" in text and "700.50 came in, the last of it on 20 December 2026, thank you." in text, text
     last = inv.replace("2026-11-30", "2026-10-31").replace("uk,,,", "uk,,,3")
-    assert "If the rest is not here" in run(last, BANK + "2026-12-14,INV-100,600\n", "--messages")[1]
+    assert "If the rest is not here" in run(last, BANK + "2026-12-14,INV-100,600\n" + EARLY, "--messages")[1]
 
 
 def test_a_message_without_a_part_payment_stays_the_same():
     text = run(ONE, OTHER, "--messages")[1]
     assert "INV-100: 1,000.00 GBP, due 1 December 2026\n" in text and "I cannot see the payment yet" in text, text
     two = ONE + "INV-101,Company B,2026-11-01,2026-12-01,500,GBP,uk,,,\n"
-    text = run(two, BANK + "2026-12-14,INV-101,200\n", "--messages")[1].split("---")[-1]
+    text = run(two, BANK + "2026-12-14,INV-101,200\n" + EARLY, "--messages")[1].split("---")[-1]
     assert "INV-100: 1,000.00 GBP, due 1 December 2026\n" in text and "200.00 came in" in text and "cannot see the rest" in text, text
 
 
@@ -253,7 +254,7 @@ def test_two_currency_columns_are_not_guessed():
     assert code == 2 and "CHF and EUR" in out, out
 
 
-CHEQUE = BANK + "2026-12-10,COMPANY B INV-100 CHEQUE,1000\n2026-12-14,COMPANY B CHEQUE RETURNED INV-100,-1000\n2026-12-14,FEE RETURNED CHEQUE,-10\n2026-12-30,OTHER,77\n"
+CHEQUE = BANK + "2026-12-10,COMPANY B INV-100 CHEQUE,1000\n2026-12-14,COMPANY B CHEQUE RETURNED INV-100,-1000\n2026-12-14,FEE RETURNED CHEQUE,-10\n2026-12-30,OTHER,77\n" + EARLY
 
 
 def test_a_cheque_that_came_back_is_not_paid():
@@ -290,7 +291,7 @@ def test_without_a_day_the_export_decides_and_not_the_clock():
 def test_who_paid_too_much_is_not_asked_for_the_full_sum():
     two = ONE + "INV-101,Company B,2026-11-05,2026-12-05,1600,GBP,uk,,,\n"
     out = run(two, BANK + "2026-12-10,COMPANY B INV-100,1000\n2026-12-20,COMPANY B INV-100,1000\n", "--messages")[1]
-    assert "CAREFUL: they paid 1,000.00 GBP too much on INV-100" in out and "DO NOT SEND AS IT IS" in out, out
+    assert "LOOK FIRST: they paid 1,000.00 GBP too much on INV-100" in out and "\n--- " not in out, out
 
 
 # --- money that fits an invoice only by its sum, 31 December 2026 ----------------------------------------------
@@ -315,14 +316,14 @@ def test_two_customers_whose_invoices_fit_are_both_named_and_nothing_is_decided(
 def test_a_sum_that_fits_in_too_many_ways_proves_nothing():
     inv = "number,customer,date,due,amount\n" + "".join(f"K-31{n},Dovecote Inn,2026-08-0{n},2026-09-0{n},100\n" for n in range(1, 7))
     out = run(inv, BANK + "2026-09-28,QUILLON GROUP,200\n")[1]
-    assert "LATE: 600.00 on 6 invoices" in out and "fits your open invoices in 15 ways" in out, out
+    assert "NOT SURE: 600.00 on 6 invoices look late" in out and "fits your open invoices in 15 ways" in out, out
 
 
 def test_the_nearer_invoice_wins_and_a_draw_is_a_look_for_both():
     inv = "number,customer,date,due,amount\nK-401,Dovecote Inn,2026-06-01,2026-07-01,640\nK-402,Tern Quay,2026-09-01,2026-10-01,640\n"
     out = run(inv, BANK + "2026-09-29,TRANSFER 5,640\n")[1]
     assert "K-402  Tern Quay  640.00  = bank.csv line 2, 2026-09-29 (K-401 of Dovecote Inn fits too, but is dated further away)" in out, out
-    assert "LATE: 640.00 on 1 invoice" in out and "K-401  Dovecote Inn  640.00  183 days late" in out, out
+    assert "NOT SURE: 640.00 on 1 invoice" in out and "K-401  Dovecote Inn  640.00  183 days late" in out, out  # not late for sure: the money can be theirs
     draw = inv.replace("2026-06-01,2026-07-01", "2026-09-03,2026-10-03")
     for rows in (draw, "\n".join([draw.split("\n")[0], *draw.split("\n")[2:0:-1]]) + "\n"):
         out = run(rows, BANK + "2026-10-02,TRANSFER 5,640\n")[1]
@@ -346,7 +347,7 @@ def test_paid_twice_by_name_is_said():
     inv = ORCHARD + "K-308,Alder Hall,2026-10-28,2026-11-27,300\n"
     code, out = run(inv, BANK + "2026-09-28,ALDER HALL K-304,88\n2026-10-05,ALDER HALL OCT,88\n", "--messages")
     assert "PAID TWICE? You may owe Alder Hall the sum back: 88.00 for K-304 came in on 2026-09-28 (bank.csv line 2) and again on 2026-10-05 (bank.csv line 3)" in out, out
-    assert "MONEY IN WITH NO INVOICE" not in out and "CAREFUL: they paid 88.00 perhaps twice for K-304" in out and "DO NOT SEND AS IT IS" in out, out
+    assert "MONEY IN WITH NO INVOICE" not in out and "LOOK FIRST: they paid 88.00 perhaps twice for K-304" in out and "--- Alder" not in out, out
     code, out = run(ORCHARD.split("K-302")[0].replace("730", "88"), BANK + "2026-09-01,DOVECOTE INN,88\n2026-09-20,DOVECOTE INN,88\n")
     assert code == 1 and "PAID TWICE?" in out, out
 
@@ -374,7 +375,7 @@ def test_a_list_of_bills_is_named_as_one():
 def test_an_unknown_header_names_the_columns_and_a_guess():
     code, out = run("ref,whom,deadline,sum of it\nK-1,Alder Hall,2026-09-01,70.00\nK-2,Tern Quay,2026-09-02,75.00\n", OTHER)
     assert code == 2 and "The header read was: ref, whom, deadline, sum of it" in out, out
-    assert "My guess: ref = number, whom = customer, sum of it = amount, deadline = due" in out and "bills" not in out, out
+    assert "My guess: ref = number, whom = customer, deadline = due" in out and "bills" not in out, out
     code, out = run("ref,x\n,\n", OTHER)
     assert code == 2 and "guess" not in out, out
 
@@ -389,7 +390,7 @@ def test_money_that_is_one_invoice_of_each_of_two_customers():
     pay = BANK + "2026-09-28,QUILLON GROUP RUN 7,1145\n"
     code, out = run(ORCHARD, pay, "--messages")
     assert code == 1 and "1,145.00  bank.csv line 2  = K-301 of Dovecote Inn + K-302 of Millrace Yard? One owner for both? Ask before you chase" in out, out
-    assert "LATE: 2,523.00 on 4 invoices" in out and out.count("LOOK FIRST: 1,145.00 came in on 2026-09-28 (bank.csv line 2)") == 4 and "QUILLON" not in out, out
+    assert "NOT SURE: 2,523.00 on 4 invoices look late, but 2 of 4" in out and "NO MESSAGES" in out and "\n--- " not in out and out.count("LOOK FIRST: 1,145.00 came in on 2026-09-28 (bank.csv line 2)") == 2 and "QUILLON" not in out, out
     twin = ORCHARD + "K-305,Tern Quay,2026-08-28,2026-09-27,415\n"
     assert "One owner" not in run(twin, pay)[1] and "One owner" not in run(ORCHARD, BANK + "2026-08-10,QUILLON,1145\n")[1]
 
