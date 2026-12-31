@@ -2,6 +2,10 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- Changed: when nobody is late and nothing has to go, it says so in the first line and stops.
+
 ## v0.9.0
 
 - Fixed: `who_owes_me.py --messages` could write to a customer who had paid under another name, less a fee, less a tax or through a card service. It writes only when nothing in the bank file speaks for a payment. Else it names the line to look at first. When more than a third of the late invoices are in doubt or more than a third of the money in has no owner, it writes no message at all and calls the list NOT SURE. **Run it again before you send a reminder.**

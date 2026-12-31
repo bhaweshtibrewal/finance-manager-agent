@@ -36,7 +36,9 @@ python3 scripts/who_owes_me.py invoices.csv bank.csv --country uk --messages
 
 No invoice list: take the numbers from the invoices in the folder or the chat, write `invoices.csv` and show it first.
 
-Give the user four things from the output, in this order:
+**Nobody is late, or nothing has to go?** Say so in the first line. Both: stop there. No extra checks, no doubt about what is clear.
+
+Else give the user four things from the output, in this order:
 
 1. The total that is late and the largest one.
 2. What needs a look before anybody is chased (NOT SURE, LOOK FIRST and LOOK, not in the LATE sum). No message for these, also not one of your own, until the user has looked: then `--checked` with the number.
