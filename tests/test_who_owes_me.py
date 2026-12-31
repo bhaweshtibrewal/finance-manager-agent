@@ -401,3 +401,20 @@ def test_a_bank_export_with_in_and_out_columns_and_the_currency_in_their_names()
         assert "4 invoices, 1 payment in, 1 line of money out left alone" in out and "Paid in full: 1." in out, (head, out)
     euro = "number,customer,date,due,amount,currency\nK-9,Alder Hall,2026-08-28,2026-09-27,88,EUR\n"
     assert "Paid in full: 0." in run(euro, "date,text,out_CHF,in_CHF\n2026-09-28,ALDER HALL K-9,,88.00\n")[1]
+
+
+def test_nothing_in_a_file_steers_the_terminal():
+    out = run("number,customer,due,amount\nK-1,\x1b[31mAlder\u202e Hall\x07,2026-09-01,70\n", OTHER)[1]
+    assert "Alder" in out and not any(c in out for c in "\x1b\u202e\x07"), repr(out)
+
+
+def test_many_invoices_cost_no_more_than_their_number_squared():
+    import time
+
+    def cost(n):
+        inv = "number,customer,due,amount\n" + "".join(f"N{i},Firm {i},2026-10-01,{100 + i}\n" for i in range(1000, 1000 + n))
+        bank = BANK + "".join(f"2026-10-05,FIRM {i} N{i},{100 + i}\n" for i in range(1000, 1000 + n))
+        start = time.process_time()
+        assert f"Paid in full: {n}." in run(inv, bank)[1]
+        return time.process_time() - start
+    assert cost(900) < 20 * max(cost(300), 0.05)

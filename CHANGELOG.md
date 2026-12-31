@@ -13,6 +13,7 @@ All notable changes to Finance manager are listed here. Versions follow semantic
 - Fixed: "Betrag brutto", "Montant TTC", "total incl. VAT" and similar columns are read. With two sum columns the one with tax is taken and the output says which.
 - Fixed: a Dutch export with a column "Af Bij" and others with Dr or Cr counted money out as money in. **Run it again if yours has one.**
 - New: lines above the header, a cash discount of 1 to 5% over several invoices, payments that are pending or were declined, money moved between two of your accounts, an order number in the bank line, a payment in another currency, a status column that says paid and the same invoice sent twice.
+- Fixed: hidden control signs in a file no longer reach the screen.
 - Changed: dates with dots are read day first and so are all dates when `--country` is given. Large files are read much faster.
 
 ## v0.8.0

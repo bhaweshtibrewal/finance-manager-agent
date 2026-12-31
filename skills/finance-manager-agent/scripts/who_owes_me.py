@@ -215,6 +215,7 @@ def read_table(path, wanted, required, notes=None):
             continue
     if text is None:
         fail(f"{path} is not a text file. Save it as CSV first")
+    text = "".join(c if c in "\t\n\r" or unicodedata.category(c) not in ("Cc", "Cf") else " " for c in text)  # nothing in a file may steer the terminal
     lines = [x for x in text.splitlines() if x.strip()]
     if not lines:
         fail(f"{path} is empty")
@@ -407,6 +408,12 @@ def short_numbers(text):
     return found
 
 
+@functools.lru_cache(maxsize=None)
+def own_number(head, tail):
+    """Built once for each invoice: thousands of them are too many for the memory that re has of its own."""
+    return re.compile(rf"(?<![a-z]){head}[\W_]*{tail}(?!\d)")
+
+
 def short_hits(invoices, p):
     """Invoices whose last digits stand in the bank line on their own. Only when no other invoice ends the same."""
     tails = {}
@@ -414,12 +421,12 @@ def short_hits(invoices, p):
         m = re.search(r"(?:^|\D)(\d{2,4})$", i["number"].strip())
         if m:
             tails.setdefault(int(m[1]), []).append((i, m[1]))
-    said = short_numbers(p["text"])
+    said, line = short_numbers(p["text"]), fold(p["text"])
     alone = set(re.findall(r"(?<![\d.,])(?<!\d[/-])(?<![^\W\d_])\d{3,4}(?![\w.,/-])", p["text"]))  # without a word before it the name must fit
 
     def own(i, tail):  # "RP018" for RP/26/018
         head = re.match(r"[a-z]+", fold(i["number"]))
-        return head and re.search(rf"(?<![a-z]){head[0]}[\W_]*{tail}(?!\d)", fold(p["text"]))
+        return head and own_number(head[0], tail).search(line)
     return [i for n, same in tails.items() if len(same) == 1 for i, tail in same
             if i["from"] <= p["date_day"] and (n in said or own(i, tail) or tail in alone and level(i, p) >= 2)]
 
