@@ -2,6 +2,11 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
+## v0.10.1
+
+- The page has a new title: "Finance Manager: know who owes you and what you pay for". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+
 ## v0.10.0
 
 - Changed: when nobody is late and nothing has to go, it says so in the first line and stops.
