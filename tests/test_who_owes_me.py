@@ -392,3 +392,11 @@ def test_money_that_is_one_invoice_of_each_of_two_customers():
     assert "LATE: 2,523.00 on 4 invoices" in out and out.count("LOOK FIRST: 1,145.00 came in on 2026-09-28 (bank.csv line 2)") == 4 and "QUILLON" not in out, out
     twin = ORCHARD + "K-305,Tern Quay,2026-08-28,2026-09-27,415\n"
     assert "One owner" not in run(twin, pay)[1] and "One owner" not in run(ORCHARD, BANK + "2026-08-10,QUILLON,1145\n")[1]
+
+
+def test_a_bank_export_with_in_and_out_columns_and_the_currency_in_their_names():
+    for head in ("date,text,out_CHF,in_CHF,balance_CHF", "Date,Description,Out,In,Balance", "date,text,outgoing (CHF),incoming (CHF),balance (CHF)"):
+        out = run(ORCHARD, head + "\n2026-09-20,RENT,900.00,,100.00\n2026-09-28,ALDER HALL K-304,,88.00,188.00\n")[1]
+        assert "4 invoices, 1 payment in, 1 line of money out left alone" in out and "Paid in full: 1." in out, (head, out)
+    euro = "number,customer,date,due,amount,currency\nK-9,Alder Hall,2026-08-28,2026-09-27,88,EUR\n"
+    assert "Paid in full: 0." in run(euro, "date,text,out_CHF,in_CHF\n2026-09-28,ALDER HALL K-9,,88.00\n")[1]

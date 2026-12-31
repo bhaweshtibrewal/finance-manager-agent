@@ -2,6 +2,10 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
+## Unreleased
+
+- Fixed: a bank export whose columns are only called "in" and "out", also with the currency ("in_CHF"), is read now.
+
 ## v0.7.0
 
 - New: a payment with no known name that is exactly one late invoice of each of two customers is named: "One owner for both? Ask before you chase." Both stay in the late list, because it proves nothing.

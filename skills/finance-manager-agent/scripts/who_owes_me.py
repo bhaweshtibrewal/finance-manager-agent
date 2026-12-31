@@ -39,8 +39,8 @@ BANK = {"date": ("date", "transaction date", "trans date", "posting date", "post
         "text": ("description", "payee", "payer", "name", "narrative", "narration", "details", "transaction details", "counterparty",
                  "reference", "memo", "particulars", "merchant"),
         "amount": ("amount", "transaction amount", "amount (gbp)", "amount (usd)", "amount (eur)", "amount (inr)", "value"),
-        "in": ("credit", "credit amount", "money in", "paid in", "deposit", "deposits", "deposit amt."),
-        "out": ("debit", "debit amount", "money out", "paid out", "withdrawal", "withdrawals", "withdrawal amt."),
+        "in": ("credit", "credit amount", "money in", "paid in", "deposit", "deposits", "deposit amt.", "in", "incoming"),
+        "out": ("debit", "debit amount", "money out", "paid out", "withdrawal", "withdrawals", "withdrawal amt.", "out", "outgoing"),
         "currency": ("currency", "ccy", "payment currency")}
 INVOICE = {"number": ("number", "invoice", "invoice number", "invoice no", "invoice no.", "invoice id", "id", "no", "no."),
            "customer": ("customer", "client", "customer name", "company", "bill to", "name"),
@@ -142,7 +142,8 @@ def read_table(path, wanted, required):
                 plain[coins[0]] = "amount"
             cols = {f: next((names if o in names else plain).index(o) for o in opts if o in names + plain)
                     for f, opts in wanted.items() if any(o in names + plain for o in opts)}
-            coin = re.search(rf"(?:^|[ (])({COINS})\)?$", names[cols["amount"]]) if "amount" in cols and names[cols["amount"]] != plain[cols["amount"]] else None
+            sums = cols.get("amount", cols.get("in"))
+            coin = re.search(rf"(?:^|[ (])({COINS})\)?$", names[sums]) if sums is not None and names[sums] != plain[sums] else None
             coin = coin[1].upper() if coin else ""
             texts = [i for i, n in enumerate(names) if n in wanted.get("text", ())]
             missing = [" or ".join(r) for r in required if not any(f in cols for f in r)]
