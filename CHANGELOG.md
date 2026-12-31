@@ -2,7 +2,7 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
-## Unreleased
+## v0.9.0
 
 - Fixed: `who_owes_me.py --messages` could write to a customer who had paid under another name, less a fee, less a tax or through a card service. It writes only when nothing in the bank file speaks for a payment. Else it names the line to look at first. When more than a third of the late invoices are in doubt or more than a third of the money in has no owner, it writes no message at all and calls the list NOT SURE. **Run it again before you send a reminder.**
 - New: `--checked 101,102` gives the message back for invoices you have looked up. `--checked payouts` says the same for the list of your card service.
@@ -15,6 +15,7 @@ All notable changes to Finance manager are listed here. Versions follow semantic
 - New: lines above the header, a cash discount of 1 to 5% over several invoices, payments that are pending or were declined, money moved between two of your accounts, an order number in the bank line, a payment in another currency, a status column that says paid and the same invoice sent twice.
 - Fixed: hidden control signs in a file no longer reach the screen.
 - Changed: dates with dots are read day first and so are all dates when `--country` is given. Large files are read much faster.
+- The README, `SKILL.md` and `AGENTS.md` point to the whole AI crew without a number, so they stay true when an agent joins.
 
 ## v0.8.0
 
