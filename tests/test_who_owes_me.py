@@ -418,3 +418,30 @@ def test_many_invoices_cost_no_more_than_their_number_squared():
         assert f"Paid in full: {n}." in run(inv, bank)[1]
         return time.process_time() - start
     assert min(cost(900), cost(900)) < 40 * max(cost(300), 0.05)  # nine times is the plain square, the fault made it over fifty
+
+
+def test_a_dot_for_thousands_with_no_cents_is_not_a_decimal_point():
+    bank = "Buchungstag;Verwendungszweck;Betrag\n01.10.2026;Miete;-1.200\n05.12.2026;Huber Bau RE-2026-101;1.500\n30.12.2026;Anders;77,00\n"
+    code, out = run("Rechnungsnr;Kunde;Betrag;Fällig am;Status\nRE-2026-101;Huber Bau;2.500;01.12.2026;Mahnung 15.12.2026\n", bank)
+    assert "1,500.00 of 2,500.00 came in" in out, out
+    for other, coin in (("99.95", ""), ("0.500", ""), ("12.250", "KWD")):  # here the dot is a decimal point
+        out = run(HEAD + f"INV-100,Company B,,2026-12-01,1.500,{coin},,,,\nINV-101,Company C,,2026-12-01,{other},{coin},,,,\n", OTHER)[1]
+        assert f"Company B  1.50{' ' + coin if coin else ''}  30 days late" in out, out
+
+
+def test_terms_with_a_discount_take_the_full_time():
+    for terms in ("2/10 net 30", "14 Tage 2%, 30 Tage netto", "Net 30, 100% by transfer", "30"):
+        code, out = run(f'number,customer,date,terms,amount\nINV-100,Company B,2026-12-10,"{terms}",1000\n', OTHER)
+        assert "LATE: 0" in out and "Not due yet: 1,000.00" in out, (terms, out)
+
+
+def test_a_card_payment_that_was_reversed_or_blocked_is_not_paid():
+    for state in ("Reversed", "Blocked", "Incomplete", "Uncaptured", "requires_payment_method"):
+        code, out = run(ONE, f"Date,Name,Gross,Status\n2026-10-01,Rent,-5,Completed\n2026-12-05,Company B INV-100,1000,{state}\n2026-12-30,Other,77.00,Completed\n")
+        assert code == 1 and "Paid in full: 0" in out and "so it is not counted" in out, (state, out)
+
+
+def test_a_currency_sign_is_the_same_as_its_code():
+    for sign, code_ in (("£", "GBP"), ("€", "EUR"), ("₹", "INR"), ("$", "USD")):
+        out = run(HEAD + f"INV-100,Company B,2026-11-01,2026-12-01,1000,{sign},,,,\n", f"Date,Description,Amount,Currency\n2026-12-05,COMPANY B INV-100,1000.00,{code_}\n")[1]
+        assert "Paid in full: 1" in out, out

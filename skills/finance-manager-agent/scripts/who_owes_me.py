@@ -129,6 +129,8 @@ MANY = 4  # a sum that fits the open invoices in more ways than this proves noth
 NEARER = 10  # days: an invoice is dated clearly nearer to a payment than another one from here on. Both are rules of thumb
 BILLS = set("bill|bill no|bill number|supplier|suppliers|supplier name|vendor|vendor name|from|paid|paid to|paid on|pay to|lieferant|kreditor|von|fournisseur|proveedor|fornitore|leverancier|leverandor|leverantor|dostawca|fornecedor|toimittaja".split("|"))
 SIGNS = {**dict.fromkeys("af debit dr d debet soll s debito".split(), -1), **dict.fromkeys("bij credit cr c haben h credito kredit".split(), 1)}  # columns such as Af Bij or Dr/Cr
+CODES = {"\u20ac": "EUR", "\u00a3": "GBP", "\u20b9": "INR", "$": "USD"}
+MILS = {"KWD", "BHD", "OMR", "JOD", "TND", "IQD", "LYD"}  # three decimals
 YES, NO = ("yes", "y", "x", "true", "1"), ("", "no", "n", "false", "0")
 
 
@@ -267,8 +269,14 @@ def read_table(path, wanted, required, notes=None):
             out["currency"] = coin
         if sign is not None and "in" not in cols and SIGNS[fold(row[sign])] < 0 and out["amount"][:1] not in ("-", "("):
             out["amount"] = "-" + out["amount"]  # all sums without a sign and a column that says debit or credit
+        if out.get("currency") in CODES:
+            out["currency"] = CODES[out["currency"]]
         out["at"] = f"{os.path.basename(path)} line {line}"
         rows.append(out)
+    sums = [(out, f) for out in rows for f in ("amount", "in", "out", "net", "add", "said") if f in out and out.get("currency", "").upper() not in MILS]
+    if not any(re.search(r"(?<!\d)(?:0|\d{4,})\.\d+(?!\d)|\.(?:\d{1,2}|\d{4,})(?![\d.,])", out[f]) for out, f in sums if f != "said"):  # no decimal point in the file: 1.500 is 1500
+        for out, f in sums:
+            out[f] = re.sub(r"(?<![\d.,])[1-9]\d{0,2}(?:\.\d{3})+(?![\d.,])", lambda m: m[0].replace(".", ""), out[f])
     return rows
 
 
@@ -825,7 +833,7 @@ def main(argv=None):
                 v = 0.0
             if v is None or r["date_day"] is None:
                 unread.append(f"{r['at']}: the {'amount' if v is None else 'date'} could not be read")
-            elif re.search(r"declin|fail|revert|cancel|denied|expired|abgelehnt|refuse|rechaz", state):
+            elif re.search(r"declin|fail|revert|revers|blocked|incomplete|uncaptured|requires|cancel|denied|expired|abgelehnt|refuse|rechaz", state):
                 unread.append(f"{r['at']}: the bank says {state!r}, so it is not counted")
             elif v > 0:
                 (waiting if re.search(r"pending|vorgemerkt|en attente|pendiente|in attesa", state) else credits).append({**r, "sum": v})
@@ -845,9 +853,9 @@ def main(argv=None):
         i["place"] = (i.get("country") or a.country).strip().lower()
         i["place"] = {"gb": "uk", "united kingdom": "uk", "the netherlands": "netherlands", "czech republic": "czechia"}.get(i["place"], i["place"])
         guess = i["due_day"] is None and not i.get("due") and i["date_day"] is not None
-        terms = re.search(r"\d{1,3}", i.get("terms", ""))
-        if guess and terms:  # "pay within 30 days"
-            i["due_day"], guess = i["date_day"] + dt.timedelta(days=int(terms[0])), False
+        terms = [int(x) for x in re.findall(r"(?<!\d)\d{1,3}(?!\d|\s*%)", i.get("terms", ""))]
+        if guess and terms:  # "pay within 30 days". In "2/10 net 30" the first numbers are a discount
+            i["due_day"], guess = i["date_day"] + dt.timedelta(days=max(terms)), False
         if guess:
             i["due_day"] = i["date_day"] + dt.timedelta(days=45 if i["place"] == "india" else 30)
         if i["sum"] is None or i["sum"] <= 0 or i["due_day"] is None or not i["number"]:

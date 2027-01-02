@@ -2,6 +2,13 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
+## v0.10.3
+
+- An amount written as 1.500 is now read as one thousand five hundred when nothing else in the file has a decimal point. Before, it came out as 1.50. Currencies with three decimals, such as KWD, stay as they are.
+- Terms such as "2/10 net 30" now give the customer 30 days. Before, the invoice was late after 2.
+- A payment that your card service marks as reversed, blocked, incomplete or uncaptured no longer settles an invoice. It is named under NOT CHECKED.
+- A currency sign in the invoice list now matches the code in the bank export, for example £ and GBP.
+
 ## v0.10.2
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.
