@@ -2,6 +2,11 @@
 
 All notable changes to Finance manager are listed here. Versions follow semantic versioning.
 
+## v0.10.2
+
+- The public text no longer names specific AI tools: it says any AI assistant or agent.
+- The checks on GitHub also run on Python 3.9, the Python that comes with a Mac.
+
 ## v0.10.1
 
 - The page has a new title: "Finance Manager: know who owes you and what you pay for". What it runs in stands in the first line under it.
